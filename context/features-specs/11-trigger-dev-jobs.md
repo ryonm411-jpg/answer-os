@@ -384,7 +384,7 @@ Keep the existing suite green: `npm test`, `npm run lint`.
 - `npm run build` — passes with no type errors
 - `npx prisma generate` still clean (no schema change in this spec)
 - manual: `POST /api/scans` returns `202`, scan lifecycle transitions correctly (see Development Workflow)
-- `context/context/progress-tracker.md` updated (spec entry + session note)
+- `context/progress-tracker.md` updated (spec entry + session note)
 
 ---
 

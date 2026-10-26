@@ -35,7 +35,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — agent rules and Next.js guidelines.
 2. `context/project-overview.md` — product goals and core user experience.
-3. `context/architecture.md` — server-first scoring invariant and data boundaries.
+3. `context/architecture-context.md` — server-first scoring invariant and data boundaries.
 4. `context/ui-context.md` — editor shell layout, color tokens, and component conventions.
 5. `context/code-standards.md` — server component separation, helper module guidelines.
 6. `context/features-specs/13-visibility-score.md` — visibility calculation formulas and score factors.

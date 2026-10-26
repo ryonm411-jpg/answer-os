@@ -4,18 +4,17 @@
 
 | Layer              | Technology                  | Role                                                  |
 | ------------------ | --------------------------- | ----------------------------------------------------- |
-| Framework          | Next.js 15 (App Router)    | Full-stack: SSR, API routes, server components        |
+| Framework          | Next.js 16 (App Router), React 19 | Full-stack: SSR, API routes, server components        |
 | Language           | TypeScript (strict mode)    | Type safety across the entire codebase                |
 | UI                 | Tailwind CSS v4 + shadcn/ui | Utility-first CSS, pre-built accessible components    |
 | Icons              | Lucide React                | Stroke-based icon library                             |
-| Animation          | Framer Motion               | Micro-interactions, page transitions, chart animations|
 | Auth               | Clerk (email + Google SSO)  | User authentication, session management               |
 | Database           | Prisma + PostgreSQL (Neon)  | ORM + serverless Postgres with branching              |
 | Background Jobs    | Trigger.dev                 | Async prompt scanning, report generation              |
 | Cache              | Upstash Redis               | Scan result caching, rate limit counters              |
-| AI Providers       | OpenAI, Anthropic, Gemini, Perplexity | LLM APIs for prompt scanning               |
+| AI Providers       | Vercel AI SDK over OpenAI, Anthropic, Gemini, Perplexity, DeepSeek, Groq, NVIDIA NIM, OpenRouter | LLM APIs for prompt scanning |
 | Payments           | Stripe                      | Subscription checkout, billing portal                 |
-| Email              | Resend                      | Transactional emails, weekly reports                  |
+| Email (planned)    | Resend                      | Weekly reports — not yet implemented                  |
 | Analytics          | PostHog                     | Product analytics, signup tracking, feature usage     |
 | Monitoring         | Sentry                      | Error tracking, performance monitoring                |
 | Hosting            | Vercel                      | Deployment, preview environments, serverless functions|
@@ -27,11 +26,14 @@
 - `lib/` — Business logic, utilities, shared helpers
 - `lib/providers/` — AI provider abstraction layer (`AIProvider` interface with `.ask(prompt)` method)
 - `lib/db/` — Prisma client singleton, database query helpers, seed scripts
-- `lib/email/` — Resend email templates and sending logic for weekly reports
+- `lib/scan/` — Scan prompt building, tolerant response parsing, citation extraction
+- `lib/recommendations/` — Evidence-based recommendation generator
+- `lib/stripe/` — Stripe client, plans, webhook handling
+- `lib/analytics/`, `lib/monitoring/` — PostHog and Sentry wrappers
 - `lib/jobs/` — Trigger.dev job definitions (scan execution, weekly report generation)
 - `lib/scoring/` — Visibility score calculation algorithm and weight constants
 - `lib/prompts/` — Curated prompt library and AI-driven prompt suggestion generator
-- `types/` — Shared TypeScript types and interfaces
+- `prisma/` — Schema and migrations (client generated to `generated/prisma`)
 
 ## Storage Model
 

@@ -43,7 +43,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md` and contains the repository's agent instructions and Next.js-version warning.
 2. `context/project-overview.md` — product goals, MVP pricing, and user flow.
-3. `context/architecture.md` — ownership model, PostgreSQL source of truth, and Stripe webhook invariant.
+3. `context/architecture-context.md` — ownership model, PostgreSQL source of truth, and Stripe webhook invariant.
 4. `context/ui-context.md` — dark billing-page layout, tokens, responsive behavior, and component conventions.
 5. `context/code-standards.md` — API envelopes, webhook validation, server/client boundaries, and strict TypeScript rules.
 6. `context/ai-workflow-rules.md` — scope discipline, migration workflow, and environment-variable rules.
@@ -629,7 +629,7 @@ Manual test in Stripe test mode:
 8. deliver a duplicate webhook and confirm no duplicate subscription/event rows are created
 9. simulate a failed payment/status change and confirm access is no longer entitled
 
-Update `context/context/progress-tracker.md` after the implementation, migration, and verification are complete.
+Update `context/progress-tracker.md` after the implementation, migration, and verification are complete.
 
 ---
 
@@ -685,4 +685,4 @@ Reserved extensions:
 - Checkout redirects never activate access without a webhook-backed database update.
 - No secrets, raw Stripe payloads, or payment details cross into client props or are committed.
 - `npm test`, `npm run lint`, and `npm run build` pass.
-- `context/context/progress-tracker.md` records the completed implementation and any remaining pricing/setup questions.
+- `context/progress-tracker.md` records the completed implementation and any remaining pricing/setup questions.

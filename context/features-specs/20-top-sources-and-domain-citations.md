@@ -43,7 +43,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — agent rules and Next.js conventions.
 2. `context/project-overview.md` — product goals and core user experience.
-3. `context/architecture.md` — system structure, server-first scoring invariant, and data boundaries.
+3. `context/architecture-context.md` — system structure, server-first scoring invariant, and data boundaries.
 4. `context/ui-context.md` — theme tokens, typography, colors, and component conventions.
 5. `context/code-standards.md` — server component separation and helper module rules.
 6. `context/features-specs/12-visibility-scanner-pipeline.md` — background scan execution and AI raw response processing.

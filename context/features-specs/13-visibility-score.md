@@ -371,7 +371,7 @@ The orchestrator (`lib/db/scoring.ts`) is verified via `npm run build` + the man
 - manual (dev server up with a company that has a completed scan — the 11/12 two-terminal workflow):
   - sanity-check directionality: temporarily log `getCompanyScore(companyId)` from a server component or via `npx tsx -e` against a seeded company; a company with high mention rate / rank 1 / positive sentiment must score near 95, a never-mentioned one near 5–13
   - full visual verification lands with the dashboard spec (tracker #2), which renders the score card from this output
-- `context/context/progress-tracker.md` updated (spec entry + session note)
+- `context/progress-tracker.md` updated (spec entry + session note)
 
 ---
 

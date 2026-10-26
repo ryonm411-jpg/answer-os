@@ -39,8 +39,8 @@ Reference points already in the codebase:
   - `type AIProviderName = "openai" | "anthropic" | "gemini" | "perplexity"`
   - `interface AIProvider { readonly name; ask(prompt, config?): Promise<AIResponse> }`
   - `interface AIResponse { content; model; tokensUsed; latencyMs }`
-- `context/context/ai-workflow-rules.md` — Provider Integration Checklist (implement interface → add to `AIProviderName` → Prisma enum → env vars → scan job rotation → errors surface as `FAILED`)
-- `context/context/code-standards.md` — "All AI provider calls go through `lib/providers/` abstraction layer — never import provider SDKs directly in routes or components"; testing with Vitest, tests co-located with source
+- `context/ai-workflow-rules.md` — Provider Integration Checklist (implement interface → add to `AIProviderName` → Prisma enum → env vars → scan job rotation → errors surface as `FAILED`)
+- `context/code-standards.md` — "All AI provider calls go through `lib/providers/` abstraction layer — never import provider SDKs directly in routes or components"; testing with Vitest, tests co-located with source
 - No AI dependencies in `package.json` yet; no `lib/providers/` directory yet
 
 Known gaps this feature fills:
@@ -329,7 +329,7 @@ Provider classes are thin wrappers over the AI SDK — no network calls in unit 
 - `npm test` — Vitest unit tests pass
 - `npm run lint` — no ESLint errors
 - `npm run build` — passes with no type errors
-- `context/context/progress-tracker.md` updated (spec entry + session note)
+- `context/progress-tracker.md` updated (spec entry + session note)
 
 ---
 

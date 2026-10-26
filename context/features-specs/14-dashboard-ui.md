@@ -29,7 +29,7 @@ Follow:
 
 - `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md`, including the Next.js-version warning and project workflow rules
 - `context/project-overview.md` — dashboard goals and MVP scope
-- `context/architecture.md` — server-side score invariant, ownership model, and storage boundaries
+- `context/architecture-context.md` — server-side score invariant, ownership model, and storage boundaries
 - `context/ui-context.md` — dark theme, dashboard shell, colors, responsive layout, and component conventions
 - `context/code-standards.md` — server components by default, thin data helpers, `components/dashboard/`, and no hardcoded colors
 - `context/ai-workflow-rules.md` — scope discipline and documentation requirements
@@ -438,7 +438,7 @@ No browser automation framework or chart dependency is required for this feature
   - existing Run Scan dialog submits successfully, page refreshes, and no duplicate client fetch layer is introduced
 - responsive check at mobile, tablet, and desktop widths
 - keyboard and screen-reader sanity check for actions, score, lists, and chart alternative text
-- `context/context/progress-tracker.md` updated with the implementation result
+- `context/progress-tracker.md` updated with the implementation result
 
 ---
 

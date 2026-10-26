@@ -387,7 +387,7 @@ DB helpers (`lib/db/prompts.ts`) and routes are verified via `npm run build` + m
 - `npm test` — Vitest unit tests pass
 - `npm run lint` — no ESLint errors
 - `npm run build` — passes with no type errors
-- `context/context/progress-tracker.md` updated (spec entry + session note)
+- `context/progress-tracker.md` updated (spec entry + session note)
 
 ---
 

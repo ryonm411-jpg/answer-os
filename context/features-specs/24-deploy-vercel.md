@@ -35,7 +35,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md` and contains the repository's agent instructions and Next.js-version warning.
 2. `context/project-overview.md` — product goals and the "deployed to Vercel" success criteria.
-3. `context/architecture.md` — system boundaries, invariants, storage model, hosted services.
+3. `context/architecture-context.md` — system boundaries, invariants, storage model, hosted services.
 4. `context/code-standards.md` — env-var rules, file organization, testing and build requirements.
 5. `context/ai-workflow-rules.md` — protected files, env-var documentation, build discipline.
 6. `context/progress-tracker.md` — current phase and deployment status (Vercel production is currently "Next Up #2").
@@ -284,4 +284,4 @@ Reserved extensions:
 - PostHog and Sentry are live (or confirmed intentionally disabled) with correct `VERCEL_ENV`-derived environments.
 - No secrets or mock/dev provider keys are committed; the `_MOCK_TOCKEN` free-tier keys are real production keys.
 - `npm test`, `npm run lint`, and `npm run build` pass.
-- `context/context/progress-tracker.md` records the completed deployment and any remaining provider/model questions.
+- `context/progress-tracker.md` records the completed deployment and any remaining provider/model questions.

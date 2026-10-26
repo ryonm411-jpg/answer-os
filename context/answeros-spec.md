@@ -1,7 +1,7 @@
 # AnswerOS — Product Specification
 
 > **Last updated:** August 2, 2026
-> **Status:** Pre-MVP — specification complete, implementation not started
+> **Status:** Original product spec (historical). Phase 1 MVP is implemented — see `context/progress-tracker.md` for current state.
 
 ---
 
@@ -22,7 +22,7 @@ A B2B SaaS company enters their domain, and AnswerOS automatically scans hundred
 ### Team & Model
 
 - **Solo founder** — one person building, shipping, and iterating
-- **Fully proprietary / closed source** — private repo, commercial SaaS
+- **Source-available portfolio project** — public repo, built as a commercial-grade SaaS
 - **Single flat monthly subscription** — one plan for the MVP, no usage-based billing yet
 
 ---

@@ -705,7 +705,7 @@ Task, route, and DB helpers are verified via `npm run build` + the manual scan f
   - with `UPSTASH_REDIS_REST_URL`/`TOKEN` unset: scan still completes (cache no-ops)
   - with a provider key removed: that provider's prompt checks record `error` rows, the scan still COMPLETES with `failed > 0`
   - a `PENDING` row manually aged past 10 minutes is swept to `FAILED` on the next trigger attempt
-- `context/context/progress-tracker.md` updated (spec entry + session note)
+- `context/progress-tracker.md` updated (spec entry + session note)
 
 ---
 

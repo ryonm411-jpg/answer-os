@@ -47,7 +47,7 @@ Follow:
 
 - `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md`, including the Next.js-version warning and project workflow rules
 - `context/project-overview.md` — dashboard goals and MVP scope
-- `context/architecture.md` — server-side score invariant, ownership model, and storage boundaries
+- `context/architecture-context.md` — server-side score invariant, ownership model, and storage boundaries
 - `context/ui-context.md` — dark theme, dashboard shell, colors, responsive layout, and component conventions
 - `context/code-standards.md` — server components by default, thin data helpers, `components/dashboard/`, and no hardcoded colors
 - `context/ai-workflow-rules.md` — scope discipline and documentation requirements
@@ -1440,7 +1440,7 @@ lib/providers/
 Record implementation progress separately in:
 
 ```text
-context/context/progress-tracker.md
+context/progress-tracker.md
 ```
 
 Do not modify the existing Visibility Score algorithm as part of this feature.

@@ -29,8 +29,8 @@ Follow:
 Before beginning implementation:
 
 - Read `AGENTS.md`.
-- Review `context/context/architecture.md` (PostHog and Sentry are listed in the stack table).
-- Review `context/context/code-standards.md` (server-only modules, no `any`, co-located tests).
+- Review `context/architecture-context.md` (PostHog and Sentry are listed in the stack table).
+- Review `context/code-standards.md` (server-only modules, no `any`, co-located tests).
 - Confirm the project builds and all tests pass (`npm run build && npm test`).
 - Create a PostHog account at [posthog.com](https://posthog.com) — free tier covers MVP needs (1M events/month).
 - Create a Sentry account at [sentry.io](https://sentry.io) — free tier covers MVP needs (5K errors/month, 10K performance units).
@@ -44,8 +44,8 @@ Before beginning implementation:
 Reference points already in the codebase:
 
 - `context/answeros-spec.md` — lists PostHog and Sentry as in-scope (section: In Scope MVP), and states them as required for success criteria #7
-- `context/context/architecture.md` — stack table lists PostHog (analytics) and Sentry (monitoring) as required layers
-- `context/context/project-overview.md` — lists both under In Scope
+- `context/architecture-context.md` — stack table lists PostHog (analytics) and Sentry (monitoring) as required layers
+- `context/project-overview.md` — lists both under In Scope
 - `app/layout.tsx` — root layout with `ClerkProvider` wrapping the tree — this is where Sentry's `ErrorBoundary` and PostHog's `<PostHogProvider>` will be injected
 - `lib/` — no `lib/analytics/` or `lib/monitoring/` directory exists yet
 - No PostHog or Sentry packages are installed in `package.json`
@@ -472,7 +472,7 @@ Mock `posthog-node` and `@sentry/nextjs` via `vi.mock()` in each test file. Thes
 - `npm test` — Vitest unit tests pass
 - `npm run lint` — no ESLint errors
 - `npm run build` — passes with no type errors
-- `context/context/progress-tracker.md` updated (spec entry + session note)
+- `context/progress-tracker.md` updated (spec entry + session note)
 
 ---
 

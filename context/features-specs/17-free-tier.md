@@ -41,7 +41,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md` and contains the repository's agent instructions and Next.js-version warning.
 2. `context/project-overview.md` — product goals, pricing, and user flow.
-3. `context/architecture.md` — provider abstraction invariant (#2), storage model, and Stripe webhook invariant (#5).
+3. `context/architecture-context.md` — provider abstraction invariant (#2), storage model, and Stripe webhook invariant (#5).
 4. `context/ui-context.md` — dark billing/plan presentation, tokens, and component conventions.
 5. `context/code-standards.md` — API envelopes, server/client boundaries, provider abstraction rule, strict TypeScript.
 6. `context/ai-workflow-rules.md` — Provider Integration Checklist, scope discipline, migration workflow.
@@ -386,7 +386,7 @@ Manual test:
 7. run another scan — confirm all configured providers are included
 8. cancel / let the subscription lapse — confirm the next scan returns to free-provider-only
 
-Update `context/context/progress-tracker.md` after implementation, migration, and verification are complete.
+Update `context/progress-tracker.md` after implementation, migration, and verification are complete.
 
 ---
 
@@ -433,4 +433,4 @@ Reserved extensions:
 - billing page shows free vs paid plan cards and a provider access list with lock states
 - no secrets committed; new env vars documented in this spec and in the deployment environment
 - `npm test`, `npm run lint`, and `npm run build` all pass
-- `context/context/progress-tracker.md` records the completed implementation
+- `context/progress-tracker.md` records the completed implementation

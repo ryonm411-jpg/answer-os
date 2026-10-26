@@ -40,7 +40,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md` and contains the repository's agent instructions and Next.js-version warning.
 2. `context/project-overview.md` — product goals, pricing, and user flow.
-3. `context/architecture.md` — provider abstraction invariant (#2), storage model, and Stripe webhook invariant (#5).
+3. `context/architecture-context.md` — provider abstraction invariant (#2), storage model, and Stripe webhook invariant (#5).
 4. `context/ui-context.md` — dark editor shell, navbar layout, tokens, and component conventions.
 5. `context/code-standards.md` — API envelopes, server/client boundaries, provider abstraction rule, strict TypeScript.
 6. `context/ai-workflow-rules.md` — Provider Integration Checklist, scope discipline, migration workflow.
@@ -441,7 +441,7 @@ Manual test:
 9. on an unpaid account with **no free provider configured but a premium key set**, confirm `POST /api/prompts/generate` returns `503` (fallback bug gone — premium never runs unpaid)
 10. cancel the subscription — confirm premium toggles re-lock
 
-Update `context/context/progress-tracker.md` after implementation, migration, and verification are complete.
+Update `context/progress-tracker.md` after implementation, migration, and verification are complete.
 
 ---
 
@@ -488,4 +488,4 @@ Reserved extensions:
 - premium providers are never called for an unpaid company — enforced by `resolveEffectiveProviders`, not a client flag
 - no new env vars; no secrets committed
 - `npm test`, `npm run lint`, and `npm run build` all pass
-- `context/context/progress-tracker.md` records the completed implementation
+- `context/progress-tracker.md` records the completed implementation

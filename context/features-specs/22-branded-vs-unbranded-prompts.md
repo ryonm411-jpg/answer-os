@@ -555,7 +555,7 @@ app/
   - If the AI does NOT mention the company → `mentioned: false`, competitors listed
   - Dashboard shows separate branded/organic visibility scores
   - Prompt workspace shows branded/organic badges and filters
-- `context/context/progress-tracker.md` updated
+- `context/progress-tracker.md` updated
 
 ---
 

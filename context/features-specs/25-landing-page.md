@@ -45,7 +45,7 @@ Before implementing this feature, read these files in order:
 
 1. `CLAUDE.md` — **read first**; it `@`-imports `AGENTS.md` (including the Next.js-version warning — this repo's Next.js has breaking changes, and the relevant guide in `node_modules/next/dist/docs/` must be read before writing any code, especially for `metadata`/SEO exports).
 2. `context/project-overview.md` — product definition, core user flow (the landing page is step 1), scope, and success criteria.
-3. `context/architecture.md` — system boundaries and invariants (landing page must not violate server-first or auth boundaries).
+3. `context/architecture-context.md` — system boundaries and invariants (landing page must not violate server-first or auth boundaries).
 4. `context/ui-context.md` — dark theme tokens, landing page layout patterns, typography, responsive behavior.
 5. `context/code-standards.md` — `components/landing/` convention, server components by default, SEO metadata exports, no hardcoded hex values.
 6. `context/ai-workflow-rules.md` — scope discipline, protected files, doc-sync rules.
@@ -258,4 +258,4 @@ Do not implement:
 - `metadata`/SEO export present and verified against the Next.js 16 docs.
 - `LANDING_VIEWED` and `LANDING_CTA_CLICKED` events added per spec 21 conventions (no PII).
 - `npx tsc --noEmit`, `npm run lint`, `npm run build` pass; manual smoke checks from section 9 pass.
-- `context/context/progress-tracker.md` records the completed landing page.
+- `context/progress-tracker.md` records the completed landing page.
