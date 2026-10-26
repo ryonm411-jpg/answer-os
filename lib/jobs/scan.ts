@@ -4,7 +4,6 @@ import { getPromptsForCompany } from "@/lib/db/prompts";
 import { deleteScanResults, createScanResults } from "@/lib/db/results";
 import { saveScanRecommendations } from "@/lib/db/recommendations";
 import type { ScanResultInput } from "@/lib/db/results";
-import { AIProviderError } from "@/lib/providers/errors";
 import { getAvailableProviders } from "@/lib/providers/registry";
 import { getProviderProfile } from "@/lib/providers/profiles";
 import { TO_PRISMA_PROVIDER } from "@/lib/providers/types";
@@ -12,12 +11,7 @@ import type { AIProvider, AIProviderName, AIResponse } from "@/lib/providers/typ
 import type { PromptType } from "@/generated/prisma";
 import { buildScanPrompt, buildUnbrandedScanPrompt } from "@/lib/scan/prompt";
 import { parseScanResponse, parseUnbrandedScanResponse } from "@/lib/scan/parse";
-import {
-  SCAN_MAX_TOKENS,
-  SCAN_TEMPERATURE,
-  SCAN_RETRY_BASE_MS,
-  SCAN_RETRY_MAX_MS,
-} from "@/lib/scan/config";
+import { askWithRetry as askWithRetryCore, isRateLimitMessage } from "@/lib/scan/retry";
 import { scanResultKey, getCachedScanResult, setCachedScanResult } from "@/lib/utils/cache";
 import { extractCitations } from "@/lib/scan/citations";
 import { trackEvent } from "@/lib/analytics/posthog";
@@ -34,63 +28,11 @@ Sentry.init({
   enabled: process.env.NODE_ENV !== "development" || !!process.env.SENTRY_DSN,
 });
 
-/** Bounded retries for retryable provider errors using provider profile limits. */
-async function askWithRetry(provider: AIProvider, prompt: string): Promise<AIResponse> {
-  const profile = getProviderProfile(provider.name);
-  let lastError: unknown;
-  // Groq free tier: allow up to 2 attempts so a transient 429 can recover after backoff.
-  // NVIDIA free tier: allow up to 2 attempts so transient cold-start timeouts can recover.
-  // Other free-tier providers still fail fast (maxAttempts=1).
-  const maxAttempts =
-    provider.name === "groq" || provider.name === "nvidia"
-      ? 2
-      : profile.tier === "free"
-      ? 1
-      : profile.maxRetries;
-  // Groq free tier: 900 tokens/request → ~8 safe requests per minute under 8k TPM.
-  const maxTokens = provider.name === "groq" ? 900 : SCAN_MAX_TOKENS;
-
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    try {
-      return await provider.ask(prompt, {
-        maxTokens,
-        temperature: SCAN_TEMPERATURE,
-        timeoutMs: profile.requestTimeoutMs,
-      });
-    } catch (error) {
-      lastError = error;
-      const retryable = error instanceof AIProviderError && error.retryable;
-      if (!retryable || attempt === maxAttempts - 1) throw error;
-
-      const isRateLimit =
-        error instanceof AIProviderError &&
-        (error.statusCode === 429 ||
-          error.message.includes("429") ||
-          error.message.toLowerCase().includes("rate limit") ||
-          error.message.toLowerCase().includes("quota"));
-
-      // Groq rate limits: back off for 15s to let the TPM window recover before retrying.
-      // Other free-tier rate limits: fail fast (no multi-attempt backoff).
-      if (isRateLimit && profile.tier === "free" && provider.name !== "groq") {
-        throw error;
-      }
-
-      const backoff = isRateLimit
-        ? provider.name === "groq"
-          ? 15_000 // 15s: safely clear Groq's 1-minute TPM sliding window
-          : Math.min(2_000 * (attempt + 1), 5_000)
-        : Math.min(SCAN_RETRY_BASE_MS * 2 ** attempt, SCAN_RETRY_MAX_MS);
-
-      logger.warn("Provider call retrying", {
-        provider: provider.name,
-        attempt: attempt + 1,
-        isRateLimit,
-        backoffMs: backoff,
-      });
-      await sleep(backoff);
-    }
-  }
-  throw lastError;
+function askWithRetry(provider: AIProvider, prompt: string): Promise<AIResponse> {
+  return askWithRetryCore(provider, prompt, {
+    onRetry: ({ attempt, backoffMs }) =>
+      logger.warn("Provider call retrying", { provider: provider.name, attempt, backoffMs }),
+  });
 }
 
 /** One provider × prompt check → one ScanResultInput (Decision #7, #8, #9). */
@@ -211,11 +153,7 @@ async function scanPrompt(input: {
     };
   } catch (error) {
     const errorMsg =
-      error instanceof AIProviderError
-        ? error.message
-        : error instanceof Error
-        ? error.message
-        : String(error);
+      error instanceof Error ? error.message : String(error);
 
     return {
       promptId: prompt.id,
@@ -310,10 +248,7 @@ export const runScan = task({
             const rateLimitErrors = batchResults.filter(
               (r) =>
                 r.error &&
-                (r.error.includes("429") ||
-                  r.error.toLowerCase().includes("rate limit") ||
-                  r.error.toLowerCase().includes("quota") ||
-                  r.error.toLowerCase().includes("budget"))
+                (isRateLimitMessage(r.error) || r.error.toLowerCase().includes("budget"))
             );
 
             if (rateLimitErrors.length > 0) {

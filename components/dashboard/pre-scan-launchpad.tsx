@@ -5,15 +5,10 @@ import Link from "next/link";
 import { 
   Scan, 
   Sparkles, 
-  ArrowRight, 
   RefreshCw, 
   CheckCircle2, 
   HelpCircle, 
-  Layers, 
-  Bot, 
-  ExternalLink,
-  ShieldCheck,
-  Zap
+  ExternalLink
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -54,7 +49,7 @@ export function PreScanLaunchpad({
         const json = await res.json();
         if (Array.isArray(json?.data?.prompts) && json.data.prompts.length > 0) {
           setPromptsList(
-            json.data.prompts.slice(0, 6).map((p: any) => ({
+            json.data.prompts.slice(0, 6).map((p: Partial<StarterPromptItem> & Pick<StarterPromptItem, "id" | "text" | "category">) => ({
               id: p.id,
               text: p.text,
               category: p.category,

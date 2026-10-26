@@ -8,7 +8,6 @@ import {
   isProviderConfigured,
   PREMIUM_PROVIDERS,
   PROVIDER_CATALOG,
-  resolveAllowedProviders,
   resolveDefaultProviders,
 } from "@/lib/providers";
 import type { AIProviderName } from "@/lib/providers";

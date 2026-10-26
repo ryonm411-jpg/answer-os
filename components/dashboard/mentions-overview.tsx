@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle, Bot, ChevronRight, Info, RefreshCw } from "lucide-react";
+import { AlertCircle, Bot, ChevronRight, Info } from "lucide-react";
 import type { ScoreSummary } from "@/lib/scoring/calculator";
 import type { LatestScanSummary } from "@/lib/db/dashboard";
 import { FailedChecksModal } from "@/components/dashboard/failed-checks-modal";

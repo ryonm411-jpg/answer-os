@@ -12,7 +12,6 @@ import {
   FREE_PROVIDERS,
   FREE_TIER_MAX_ENABLED,
   getAvailableProviders,
-  resolveAllowedProviders,
   resolveDefaultProviders,
 } from "@/lib/providers";
 import type { AIProviderName } from "@/lib/providers";

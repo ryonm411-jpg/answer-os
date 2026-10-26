@@ -10,7 +10,7 @@ import { normalizeDomain, validateDomain } from "@/lib/utils/domain";
 import { createCompany } from "@/lib/api/domain";
 import posthog from "posthog-js";
 import { EVENTS } from "@/lib/analytics/events";
-import { ArrowRight, CheckCircle2, Globe, Sparkles, Building2, Edit3 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Globe, Sparkles, Edit3 } from "lucide-react";
 
 interface InferredProfile {
   brandName: string;
@@ -83,6 +83,8 @@ export function OnboardingForm() {
     try {
       const stored = sessionStorage.getItem("prefill_domain");
       if (stored) {
+        // sessionStorage is browser-only, so the prefill has to happen after hydration.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setDomain(stored);
       }
     } catch {

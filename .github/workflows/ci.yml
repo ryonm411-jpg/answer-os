@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Typecheck, Lint & Build
+    name: Typecheck, Lint, Test & Build
     runs-on: ubuntu-latest
 
     services:
@@ -58,6 +58,9 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build
         run: npm run build
