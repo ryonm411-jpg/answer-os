@@ -52,9 +52,9 @@ export function ScoreFactorBreakdown({ factors }: ScoreFactorBreakdownProps) {
   ];
 
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm flex flex-col justify-between">
+    <Card className="bg-card flex flex-col justify-between">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground">
+        <CardTitle className="text-sm font-medium text-foreground">
           How your visibility is measured
         </CardTitle>
       </CardHeader>
@@ -74,7 +74,7 @@ export function ScoreFactorBreakdown({ factors }: ScoreFactorBreakdownProps) {
                   </TooltipContent>
                 </Tooltip>
               </span>
-              <span className="font-semibold text-foreground">{factors ? factor.display : "—"}</span>
+              <span className="font-medium tabular-nums text-foreground">{factors ? factor.display : "—"}</span>
             </div>
 
             <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">

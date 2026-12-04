@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Plus } from "lucide-react";
 
 const FAQS = [
   {
@@ -12,7 +11,7 @@ const FAQS = [
   {
     question: "How does the free scan work?",
     answer:
-      "When you enter your company website, AnswerOS generates category-specific buyer questions and queries our free AI providers (Gemini, Groq, NVIDIA NIM). You get an instant preview of your brand's AI search footprint with zero payment or credit card required.",
+      "Enter your website and create an account. AnswerOS reads your homepage, suggests your brand details and competitors for you to confirm, drafts buyer questions for your category, and runs your first scan on the free AI providers (Gemini, Groq, NVIDIA NIM). No credit card is needed.",
   },
   {
     question: "What exactly is AI visibility?",
@@ -53,40 +52,28 @@ const FAQS = [
 
 export function LandingFaq() {
   return (
-    <section id="faq" className="py-20 md:py-24 border-b border-[#252D3A] bg-[#101521]/60">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <Badge
-            variant="outline"
-            className="px-3 py-1 text-xs font-medium border-[#252D3A] bg-[#141A26] text-[#5B8CFF] uppercase tracking-wider"
+    <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20 bg-bg-surface py-28 md:py-36">
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16">
+        <div className="landing-reveal lg:col-span-4">
+          <h2
+            id="faq-heading"
+            className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-text-primary md:text-6xl lg:sticky lg:top-28"
           >
-            FAQ
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#F5F7FA]">
-            Frequently Asked Questions
+            Questions, answered
           </h2>
-          <p className="text-base sm:text-lg text-[#9AA4B2]">
-            Clear, transparent answers about AI search visibility and how AnswerOS works.
-          </p>
         </div>
 
-        {/* Accordion List */}
-        <div className="space-y-4">
-          {FAQS.map((faq, index) => (
+        <div className="space-y-2 lg:col-span-8">
+          {FAQS.map((faq) => (
             <details
-              key={index}
-              className="group rounded-2xl border border-[#252D3A] bg-[#141A26]/80 p-5 font-sans [&_summary::-webkit-details-marker]:hidden transition-all duration-200 open:bg-[#141A26] open:border-[#5B8CFF]/40 shadow-sm"
+              key={faq.question}
+              className="landing-reveal group rounded-lg bg-background/60 px-6 py-5 transition-colors open:bg-background [&_summary::-webkit-details-marker]:hidden"
             >
-              <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold text-[#F5F7FA] text-base hover:text-[#5B8CFF] transition-colors">
-                <span>{faq.question}</span>
-                <span className="shrink-0 transition-transform duration-200 group-open:-rotate-180 text-[#9AA4B2] group-open:text-[#5B8CFF]">
-                  <ChevronDown className="h-5 w-5" />
-                </span>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-text-primary transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                {faq.question}
+                <Plus className="h-5 w-5 shrink-0 text-text-secondary transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
               </summary>
-              <p className="mt-3 text-sm text-[#9AA4B2] leading-relaxed border-t border-[#252D3A]/60 pt-3">
-                {faq.answer}
-              </p>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-primary/90">{faq.answer}</p>
             </details>
           ))}
         </div>

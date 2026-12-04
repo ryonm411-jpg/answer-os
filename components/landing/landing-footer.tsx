@@ -1,75 +1,62 @@
-"use client";
-
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+
+const PRODUCT_LINKS = [
+  { href: "#product", label: "Product" },
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#faq", label: "FAQ" },
+];
+
+const LEGAL_LINKS = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/subprocessors", label: "Subprocessors" },
+];
+
+const linkClass =
+  "rounded-sm text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 export function LandingFooter() {
   return (
-    <footer className="w-full border-t border-[#252D3A] bg-[#080B12] py-12 text-xs text-[#9AA4B2]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          {/* Brand & Tagline */}
-          <div className="space-y-2">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary">
-                <Sparkles className="h-4 w-4 text-[#5B8CFF]" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-[#F5F7FA]">
-                AnswerOS
-              </span>
+    <footer className="overflow-hidden bg-bg-surface pt-16 text-sm">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-3">
+          <p className="max-w-xs text-base leading-relaxed text-text-primary/90">
+            See how AI assistants recommend your brand, and what to change so they recommend it more.
+          </p>
+          <nav aria-label="Product" className="flex flex-col gap-3">
+            {PRODUCT_LINKS.map((l) => (
+              <a key={l.href} href={l.href} className={linkClass}>
+                {l.label}
+              </a>
+            ))}
+            <Link href="/demo" className={linkClass}>
+              Live demo
             </Link>
-            <p className="text-xs text-[#9AA4B2] max-w-md leading-relaxed">
-              The AI search visibility platform for modern brands. Understand how AI search engines recommend your brand, compare against competitors, and optimize citations.
-            </p>
-          </div>
-
-          {/* Quick Links */}
-          <div className="flex flex-wrap items-center gap-6 font-medium text-xs">
-            <a href="#sample-report" className="hover:text-[#F5F7FA] transition-colors">
-              Example Report
-            </a>
-            <a href="#what-you-discover" className="hover:text-[#F5F7FA] transition-colors">
-              Product
-            </a>
-            <a href="#how-it-works" className="hover:text-[#F5F7FA] transition-colors">
-              How It Works
-            </a>
-            <a href="#tracking" className="hover:text-[#F5F7FA] transition-colors">
-              Tracking
-            </a>
-            <a href="#pricing" className="hover:text-[#F5F7FA] transition-colors">
-              Pricing
-            </a>
-            <a href="#faq" className="hover:text-[#F5F7FA] transition-colors">
-              FAQ
-            </a>
-            <Link href="/sign-in" className="hover:text-[#F5F7FA] transition-colors">
+          </nav>
+          <nav aria-label="Account and legal" className="flex flex-col gap-3">
+            <Link href="/sign-in" className={linkClass}>
               Sign in
             </Link>
-            <a href="#hero-scan" className="text-[#5B8CFF] hover:underline font-semibold">
-              Run Free Scan
-            </a>
-          </div>
+            {LEGAL_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className={linkClass}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#252D3A]/60 text-[11px] text-[#6B778C]">
-          <p>© {new Date().getFullYear()} AnswerOS Inc. All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/privacy" className="hover:text-[#9AA4B2] transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-[#9AA4B2] transition-colors">
-              Terms of Service
-            </Link>
-            <Link href="/cookies" className="hover:text-[#9AA4B2] transition-colors">
-              Cookie Policy
-            </Link>
-            <Link href="/subprocessors" className="hover:text-[#9AA4B2] transition-colors">
-              Subprocessors
-            </Link>
-          </div>
-        </div>
+        <p className="mt-16 text-text-muted">© {new Date().getFullYear()} AnswerOS Inc. All rights reserved.</p>
       </div>
+
+      {/* The name returns at full width */}
+      <p
+        aria-hidden="true"
+        className="mt-6 select-none whitespace-nowrap text-center text-[21vw] font-semibold leading-[0.78] tracking-[-0.06em] text-border"
+      >
+        AnswerOS
+      </p>
     </footer>
   );
 }

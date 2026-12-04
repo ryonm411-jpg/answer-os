@@ -8,66 +8,49 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { normalizeDomain, validateDomain } from "@/lib/utils/domain";
 import { createCompany } from "@/lib/api/domain";
+import { analyzeDomain } from "@/lib/api/onboarding";
+import { MAX_COMPETITORS, type ProfileSource } from "@/lib/onboarding/profile";
 import posthog from "posthog-js";
 import { EVENTS } from "@/lib/analytics/events";
-import { ArrowRight, CheckCircle2, Globe, Sparkles, Edit3 } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Edit3, Globe, Plus, Sparkles, Users, X } from "lucide-react";
 
-interface InferredProfile {
-  brandName: string;
-  whatYouSell: string;
-  whoItIsFor: string;
+interface CompetitorDraft {
+  name: string;
+  domain: string;
+  isAutoDiscovered: boolean;
 }
 
-function inferBusinessDetails(domainStr: string): InferredProfile {
-  const parts = domainStr.split(".");
-  const rawName = parts[0] || "Your Brand";
-  const brandName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-
-  // Common knowledge heuristics for sample domains or general intelligent fallback
-  const lower = rawName.toLowerCase();
-  if (lower.includes("sparkle")) {
-    return {
-      brandName: "Sparkle",
-      whatYouSell: "Graphics cards, discrete GPUs, and PC cooling hardware.",
-      whoItIsFor: "Gamers, video creators, and small-form-factor PC builders.",
-    };
-  }
-  if (lower.includes("linear")) {
-    return {
-      brandName: "Linear",
-      whatYouSell: "Issue tracking, project management, and product roadmaps.",
-      whoItIsFor: "Engineering teams, product managers, and modern software companies.",
-    };
-  }
-  if (lower.includes("allbirds")) {
-    return {
-      brandName: "Allbirds",
-      whatYouSell: "Sustainable wool and tree fiber running shoes and everyday apparel.",
-      whoItIsFor: "Eco-conscious runners, travelers, and comfort-focused consumers.",
-    };
-  }
-  if (lower.includes("acme")) {
-    return {
-      brandName: "Acme",
-      whatYouSell: "Products and services designed for modern customer needs.",
-      whoItIsFor: "Businesses and consumers looking for reliable solutions.",
-    };
-  }
-
-  return {
-    brandName,
-    whatYouSell: `Products and specialized services provided by ${brandName}.`,
-    whoItIsFor: "Prospective customers and buyers searching for solutions in this space.",
-  };
-}
+/** Status pill and copy for step 2, by where the details came from. */
+const SOURCE_COPY: Record<ProfileSource, { label: string; heading: string; body: string; tone: "success" | "warning" }> = {
+  ai: {
+    label: "AI-suggested from your homepage",
+    heading: "Does this look right?",
+    body: "We read your homepage and drafted these details. Check them before continuing; they shape the AI search questions we test.",
+    tone: "success",
+  },
+  homepage: {
+    label: "Read from your homepage",
+    heading: "Fill in the gaps",
+    body: "We read your homepage title and description. Add anything missing so we can generate relevant AI search questions.",
+    tone: "warning",
+  },
+  none: {
+    label: "We couldn't read your site",
+    heading: "Tell us about your business",
+    body: "We couldn't read this website automatically. Add a few details so we can generate relevant AI search questions.",
+    tone: "warning",
+  },
+};
 
 export function OnboardingForm() {
   const router = useRouter();
 
-  // Multi-step state: 1 = Website input, 2 = Confirmation & Inferred details, 3 = Optional notes
+  // 1 = Website input, 2 = Confirm details + competitors + optional notes
   const [step, setStep] = React.useState<1 | 2>(1);
   const [domain, setDomain] = React.useState("");
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);
+  const [source, setSource] = React.useState<ProfileSource>("none");
+  const [analyzeNote, setAnalyzeNote] = React.useState("");
 
   // Profile data
   const [brandName, setBrandName] = React.useState("");
@@ -75,6 +58,11 @@ export function OnboardingForm() {
   const [whoItIsFor, setWhoItIsFor] = React.useState("");
   const [isEditing, setIsEditing] = React.useState(false);
   const [additionalNotes, setAdditionalNotes] = React.useState("");
+
+  // Competitors
+  const [competitors, setCompetitors] = React.useState<CompetitorDraft[]>([]);
+  const [competitorInput, setCompetitorInput] = React.useState("");
+  const [competitorError, setCompetitorError] = React.useState("");
 
   const [error, setError] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
@@ -92,7 +80,7 @@ export function OnboardingForm() {
     }
   }, []);
 
-  const handleAnalyze = (e: React.FormEvent) => {
+  const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
     const normalized = normalizeDomain(domain);
     const validationError = validateDomain(normalized);
@@ -102,17 +90,53 @@ export function OnboardingForm() {
     }
 
     setError("");
+    setAnalyzeNote("");
     setIsAnalyzing(true);
 
-    // Simulate smart website inspection
-    setTimeout(() => {
-      const inferred = inferBusinessDetails(normalized);
-      setBrandName(inferred.brandName);
-      setWhatYouSell(inferred.whatYouSell);
-      setWhoItIsFor(inferred.whoItIsFor);
-      setIsAnalyzing(false);
-      setStep(2);
-    }, 600);
+    let nextSource: ProfileSource = "none";
+    let profile = { brandName: "", whatYouSell: "", whoItIsFor: "", competitors: [] as { name: string; domain: string }[] };
+    try {
+      const result = await analyzeDomain(normalized);
+      nextSource = result.source;
+      profile = result.profile;
+    } catch (err) {
+      // Analysis is a convenience: fall through to manual entry with the reason shown
+      setAnalyzeNote(err instanceof Error ? err.message : "Could not analyze this website.");
+    }
+
+    setSource(nextSource);
+    setBrandName(profile.brandName || normalized.split(".")[0].replace(/^./, (c) => c.toUpperCase()));
+    setWhatYouSell(profile.whatYouSell);
+    setWhoItIsFor(profile.whoItIsFor);
+    setCompetitors(profile.competitors.map((c) => ({ ...c, isAutoDiscovered: true })));
+    // Open the editor straight away when anything important is missing
+    setIsEditing(nextSource !== "ai" || !profile.whatYouSell || !profile.whoItIsFor);
+    setIsAnalyzing(false);
+    setStep(2);
+  };
+
+  const handleAddCompetitor = () => {
+    const normalized = normalizeDomain(competitorInput);
+    const validationError = validateDomain(normalized);
+    if (validationError) {
+      setCompetitorError(validationError);
+      return;
+    }
+    if (normalized === normalizeDomain(domain)) {
+      setCompetitorError("That's your own website.");
+      return;
+    }
+    if (competitors.some((c) => c.domain === normalized)) {
+      setCompetitorError("Already added.");
+      return;
+    }
+    if (competitors.length >= MAX_COMPETITORS) {
+      setCompetitorError(`You can add up to ${MAX_COMPETITORS} competitors.`);
+      return;
+    }
+    setCompetitors((list) => [...list, { name: normalized, domain: normalized, isAutoDiscovered: false }]);
+    setCompetitorInput("");
+    setCompetitorError("");
   };
 
   async function handleFinalSubmit() {
@@ -140,9 +164,14 @@ export function OnboardingForm() {
     try {
       await createCompany(normalized, {
         productDescription: combinedDescription || undefined,
+        name: brandName.trim() || undefined,
+        competitors,
       });
 
-      posthog.capture(EVENTS.ONBOARDING_COMPLETED);
+      posthog.capture(EVENTS.ONBOARDING_COMPLETED, {
+        profile_source: source,
+        competitor_count: competitors.length,
+      });
 
       // Kick off AI prompt generation with full context (non-blocking)
       fetch("/api/prompts/generate", {
@@ -166,6 +195,8 @@ export function OnboardingForm() {
     }
   }
 
+  const copy = SOURCE_COPY[source];
+
   return (
     <div className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm max-w-xl mx-auto">
       {step === 1 ? (
@@ -180,7 +211,7 @@ export function OnboardingForm() {
               What&apos;s your website?
             </h1>
             <p className="text-sm text-muted-foreground">
-              AnswerOS will analyze your business to discover how AI search engines recommend your brand.
+              AnswerOS will read your homepage and suggest your business details and competitors.
             </p>
           </div>
 
@@ -219,7 +250,7 @@ export function OnboardingForm() {
             {isAnalyzing ? (
               <>
                 <Sparkles className="h-4 w-4 animate-spin text-primary-foreground" />
-                <span>Analyzing your business…</span>
+                <span>Reading your website…</span>
               </>
             ) : (
               <>
@@ -233,16 +264,22 @@ export function OnboardingForm() {
         <div className="space-y-6">
           {/* Step 2 Header */}
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-400">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>We found your business</span>
+            <div
+              className={
+                copy.tone === "success"
+                  ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-success/10 border border-accent-success/20 text-xs font-semibold text-accent-success"
+                  : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-warning/10 border border-accent-warning/20 text-xs font-semibold text-accent-warning"
+              }
+            >
+              {copy.tone === "success" ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
+              <span>{copy.label}</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Does this look right?
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">{copy.heading}</h1>
             <p className="text-sm text-muted-foreground">
-              We inferred these details from <span className="font-semibold text-foreground">{normalizeDomain(domain)}</span> to generate relevant customer search questions.
+              {copy.body}{" "}
+              <span className="font-semibold text-foreground">{normalizeDomain(domain)}</span>
             </p>
+            {analyzeNote && <p className="text-xs text-muted-foreground">{analyzeNote}</p>}
           </div>
 
           {/* Inferred Details Box */}
@@ -288,6 +325,7 @@ export function OnboardingForm() {
                   <Input
                     id="edit-what"
                     value={whatYouSell}
+                    placeholder="e.g. CRM software with built-in email sequences"
                     onChange={(e) => setWhatYouSell(e.target.value)}
                     className="mt-1 h-9 bg-card text-sm"
                   />
@@ -299,6 +337,7 @@ export function OnboardingForm() {
                   <Input
                     id="edit-who"
                     value={whoItIsFor}
+                    placeholder="e.g. Sales teams at early-stage B2B startups"
                     onChange={(e) => setWhoItIsFor(e.target.value)}
                     className="mt-1 h-9 bg-card text-sm"
                   />
@@ -325,7 +364,89 @@ export function OnboardingForm() {
             </div>
           </div>
 
-          {/* Optional Step 3 Notes */}
+          {/* Competitors */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="competitor" className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                <Users className="h-4 w-4 text-primary" />
+                Competitors to track
+              </Label>
+              <span className="text-xs text-muted-foreground">
+                {competitors.length}/{MAX_COMPETITORS} · Optional
+              </span>
+            </div>
+
+            {competitors.length > 0 && (
+              <ul className="flex flex-wrap gap-2">
+                {competitors.map((c) => (
+                  <li
+                    key={c.domain}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/40 py-1 pl-2.5 pr-1 text-xs"
+                  >
+                    <span className="font-medium text-foreground">{c.name}</span>
+                    {c.name !== c.domain && <span className="text-muted-foreground">{c.domain}</span>}
+                    {c.isAutoDiscovered && (
+                      <Sparkles className="h-3 w-3 text-primary" aria-label="Suggested" />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setCompetitors((list) => list.filter((x) => x.domain !== c.domain))}
+                      className="rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      aria-label={`Remove ${c.name}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {competitors.length < MAX_COMPETITORS && (
+              <div className="flex gap-2">
+                <Input
+                  id="competitor"
+                  value={competitorInput}
+                  placeholder="competitor.com"
+                  onChange={(e) => {
+                    setCompetitorInput(e.target.value);
+                    if (competitorError) setCompetitorError("");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddCompetitor();
+                    }
+                  }}
+                  autoComplete="off"
+                  className="h-9 bg-secondary/30 text-sm"
+                  aria-invalid={!!competitorError}
+                  aria-describedby={competitorError ? "competitor-error" : undefined}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAddCompetitor}
+                  disabled={!competitorInput.trim()}
+                  className="h-9 gap-1"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add
+                </Button>
+              </div>
+            )}
+            {competitorError && (
+              <p id="competitor-error" className="text-xs text-destructive font-medium">
+                {competitorError}
+              </p>
+            )}
+            <p className="text-[12px] text-muted-foreground">
+              {competitors.some((c) => c.isAutoDiscovered)
+                ? "Suggested by AI from your website. Remove any that aren't real competitors."
+                : "Add the brands you compete with most often."}
+            </p>
+          </div>
+
+          {/* Optional Notes */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="notes" className="text-sm font-medium text-foreground">
@@ -336,7 +457,7 @@ export function OnboardingForm() {
             <Textarea
               id="notes"
               rows={2}
-              placeholder="Optional — add any specific products, key competitors, or details to help us understand your business."
+              placeholder="Optional — add specific products, markets, or details to help us understand your business."
               value={additionalNotes}
               onChange={(e) => setAdditionalNotes(e.target.value)}
               className="resize-none bg-secondary/30 text-sm"
@@ -357,7 +478,7 @@ export function OnboardingForm() {
             <Button
               type="button"
               onClick={handleFinalSubmit}
-              disabled={isLoading}
+              disabled={isLoading || !brandName.trim()}
               className="w-full h-11 text-base font-semibold flex items-center justify-center gap-2"
             >
               {isLoading ? (

@@ -82,3 +82,19 @@ export async function saveScanRecommendations(companyId: string, scanId: string)
     return { count: updated.length, recommendations: updated };
   });
 }
+
+/**
+ * Sets the completed flag on a recommendation owned by the given company.
+ * Returns false when no owned recommendation matches the id.
+ */
+export async function setRecommendationCompleted(
+  id: string,
+  companyId: string,
+  completed: boolean
+): Promise<boolean> {
+  const { count } = await prisma.recommendation.updateMany({
+    where: { id, companyId },
+    data: { completed },
+  });
+  return count > 0;
+}

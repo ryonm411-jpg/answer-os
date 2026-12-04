@@ -91,9 +91,9 @@ export function PromptPerformance({ topPrompts, missingOpportunities }: PromptPe
   };
 
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm">
+    <Card className="bg-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground">
+        <CardTitle className="text-sm font-medium text-foreground">
           Prompt Performance Analysis
         </CardTitle>
       </CardHeader>

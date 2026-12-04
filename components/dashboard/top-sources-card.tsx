@@ -39,10 +39,10 @@ export function TopSourcesCard({
   });
 
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm flex flex-col justify-between">
+    <Card className="bg-card flex flex-col justify-between">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-          <Globe className="h-4 w-4 text-primary" />
+        <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
+          <Globe className="h-4 w-4 text-muted-foreground" />
           <span>Top Sources</span>
           <span className="text-xs font-normal text-muted-foreground ml-auto">
             Sources across active models
@@ -94,7 +94,7 @@ export function TopSourcesCard({
 
           {/* Donut Center Counter */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-            <span className="text-2xl font-extrabold text-foreground tracking-tight leading-none">
+            <span className="text-2xl font-semibold tabular-nums text-foreground tracking-tight leading-none">
               {totalSourcesCount}
             </span>
             <span className="text-[11px] font-medium text-muted-foreground mt-1">

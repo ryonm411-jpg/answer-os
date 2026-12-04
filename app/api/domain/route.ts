@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/companies";
 import type { Company } from "@/generated/prisma";
 import { trackEvent } from "@/lib/analytics/posthog";
+import { MAX_COMPETITORS, sanitizeBrandName, sanitizeCompetitorInput } from "@/lib/onboarding/profile";
 import { EVENTS } from "@/lib/analytics/events";
 
 interface PrismaUniqueConstraintError {
@@ -64,8 +65,9 @@ export async function GET() {
 /**
  * POST /api/domain
  * Creates the authenticated user's company.
- * Request body: { domain: string, industry?: string }
- * `name` defaults to the normalized domain (no separate name field in MVP).
+ * Request body: { domain: string, industry?: string, productDescription?: string,
+ *   name?: string, competitors?: { name, domain, isAutoDiscovered? }[] (max 5) }
+ * `name` defaults to the normalized domain when not provided.
  */
 export async function POST(req: Request) {
   const { userId: clerkId } = await auth();
@@ -77,7 +79,13 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: { domain?: unknown; industry?: unknown; productDescription?: unknown };
+  let body: {
+    domain?: unknown;
+    industry?: unknown;
+    productDescription?: unknown;
+    name?: unknown;
+    competitors?: unknown;
+  };
   try {
     body = await req.json();
   } catch {
@@ -87,13 +95,21 @@ export async function POST(req: Request) {
     );
   }
 
-  const { domain, industry, productDescription } = body ?? {};
+  const { domain, industry, productDescription, name, competitors } = body ?? {};
 
   const normalizedDomain =
     typeof domain === "string" ? normalizeDomain(domain) : "";
   if (!normalizedDomain || !isValidDomain(normalizedDomain)) {
     return NextResponse.json(
       { error: { message: "Invalid domain format" } },
+      { status: 400 }
+    );
+  }
+
+  const competitorInput = sanitizeCompetitorInput(competitors, normalizedDomain);
+  if (competitorInput === null) {
+    return NextResponse.json(
+      { error: { message: `competitors must be a list of at most ${MAX_COMPETITORS} { name, domain } entries` } },
       { status: 400 }
     );
   }
@@ -134,7 +150,8 @@ export async function POST(req: Request) {
       dbUser.id,
       normalizedDomain,
       typeof industry === "string" ? industry.trim() || undefined : undefined,
-      typeof productDescription === "string" ? productDescription.trim() || undefined : undefined
+      typeof productDescription === "string" ? productDescription.trim() || undefined : undefined,
+      { name: sanitizeBrandName(name), competitors: competitorInput }
     );
   } catch (error) {
     // Two near-simultaneous POSTs can both pass the pre-checks above and then

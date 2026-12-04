@@ -11,11 +11,11 @@ interface CompetitorMentionsProps {
 
 export function CompetitorMentions({ competitors, hasScanData }: CompetitorMentionsProps) {
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm">
+    <Card className="bg-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground flex items-center justify-between">
+        <CardTitle className="text-sm font-medium text-foreground flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-primary" />
+            <Users className="h-4 w-4 text-muted-foreground" />
             Competitor Mentions
           </span>
           {hasScanData && competitors.length > 0 && (

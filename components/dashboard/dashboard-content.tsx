@@ -13,11 +13,13 @@ import { MentionsOverview } from "./mentions-overview";
 import { OverviewFilterBar, type OverviewFilterValues } from "./overview-filter-bar";
 import { VisibilityTrendCard } from "./visibility-trend-card";
 import { CompetitorLeaderboard } from "./competitor-leaderboard";
+import { ProviderHeatmap } from "./provider-heatmap";
 import { TopSourcesCard } from "./top-sources-card";
 import { SourcesDomainTable } from "./sources-domain-table";
 import { PromptPerformance } from "./prompt-performance";
 import { RecommendationsList } from "./recommendations-list";
 import { PreScanLaunchpad } from "./pre-scan-launchpad";
+import { computeScanDeltas } from "@/lib/scoring/deltas";
 import { getDashboardTrend, getDashboardSources } from "@/lib/api/dashboard";
 
 import type { DashboardData, MultiBrandTrendPoint } from "@/lib/db/dashboard";
@@ -30,11 +32,14 @@ export interface DashboardContentProps {
     domain: string;
   } | null;
   data?: DashboardData | null;
+  /** Read-only demo mode: static sources, no API fetches, actions route to sign-up. */
+  demoSources?: SourcesSummaryData;
 }
 
-export function DashboardContent({ company, data }: DashboardContentProps) {
+export function DashboardContent({ company, data, demoSources }: DashboardContentProps) {
   const router = useRouter();
   const { openDialog } = useDialogs();
+  const isDemo = !!demoSources;
 
   // Combine company info from prop or data
   const currentCompany = data?.company || company;
@@ -50,7 +55,7 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
 
   // Refetch trend & sources when filters change
   useEffect(() => {
-    if (!currentCompany) return;
+    if (!currentCompany || isDemo) return;
 
     let isMounted = true;
 
@@ -71,9 +76,10 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
     return () => {
       isMounted = false;
     };
-  }, [filters, data?.latestCompletedScanId, currentCompany]);
+  }, [filters, data?.latestCompletedScanId, currentCompany, isDemo]);
 
   const activeTrend = fetchedTrend ?? data?.multiBrandTrend ?? [];
+  const activeSources = demoSources ?? sourcesData;
 
   const latestScan = data?.latestScan || null;
   const isScanRunning = latestScan?.status === "PENDING" || latestScan?.status === "RUNNING";
@@ -122,9 +128,14 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
     latestScan.totalChecks > 0;
 
   // Handlers for dialog actions
-  const handleRunScan = () => openDialog("run-scan");
-  const handleEditDomain = () => openDialog("edit-domain", { domain: currentCompany.domain });
-  const handleRemoveDomain = () => openDialog("remove-domain", { domain: currentCompany.domain });
+  const goToSignUp = () => router.push("/sign-up");
+  const handleRunScan = isDemo ? goToSignUp : () => openDialog("run-scan");
+  const handleEditDomain = isDemo
+    ? goToSignUp
+    : () => openDialog("edit-domain", { domain: currentCompany.domain });
+  const handleRemoveDomain = isDemo
+    ? goToSignUp
+    : () => openDialog("remove-domain", { domain: currentCompany.domain });
 
   // --- State 2: Company Exists, No Completed Scan ---
   if (!hasCompletedScan && !isScanRunning && !isAllErrored) {
@@ -195,6 +206,8 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
     setFilters((prev) => ({ ...prev, promptType: newPromptType }));
   };
 
+  const scanDeltas = computeScanDeltas(data?.score ?? null, data?.previousScore ?? null);
+
   // --- State 4 & 5: Completed Scan with usable data (plus optional running banner) ---
   return (
     <div className="space-y-6">
@@ -206,14 +219,16 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
         onRemoveDomain={handleRemoveDomain}
       />
 
-      {/* Filter Bar (Brand, Date Range, AI Model, Prompt Scope) */}
-      <OverviewFilterBar
-        companyName={currentCompany.name}
-        selectedDays={filters.days}
-        selectedProvider={filters.provider}
-        selectedPromptType={filters.promptType}
-        onChange={setFilters}
-      />
+      {/* Filter Bar (Brand, Date Range, AI Model, Prompt Scope) — filters refetch from the API, so not in demo */}
+      {!isDemo && (
+        <OverviewFilterBar
+          companyName={currentCompany.name}
+          selectedDays={filters.days}
+          selectedProvider={filters.provider}
+          selectedPromptType={filters.promptType}
+          onChange={setFilters}
+        />
+      )}
 
       {/* In-Progress Scan Banner */}
       {isScanRunning && (
@@ -237,6 +252,7 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
           brandedScore={data?.brandedScore || null}
           unbrandedScore={data?.unbrandedScore || null}
           completedAt={latestScan?.completedAt || null}
+          scoreDelta={scanDeltas.scorePoints}
           activeTab={activeScoreTab}
           onTabChange={handleScoreTabChange}
         />
@@ -247,41 +263,46 @@ export function DashboardContent({ company, data }: DashboardContentProps) {
       <MentionsOverview
         summary={data?.score?.summary || null}
         latestScan={latestScan}
+        mentionRateDelta={scanDeltas.mentionRatePoints}
       />
 
-      {/* Multi-Brand Visibility Trend & Competitor Leaderboard */}
+      {/* Recommendations — what to fix next, surfaced right under the KPIs */}
+      <RecommendationsList
+        recommendations={data?.recommendations || []}
+        readOnly={isDemo}
+      />
+
+      {/* Competitor Rankings — your brand vs competitors, with change since last scan */}
+      <CompetitorLeaderboard
+        competitors={data?.competitorLeaderboard || []}
+        hasScanData={hasCompletedScan}
+      />
+
+      {/* Multi-Brand Visibility Trend & Brand × AI Model Heatmap */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <VisibilityTrendCard
           trend={activeTrend}
           onRunScan={handleRunScan}
         />
-        <CompetitorLeaderboard
-          competitors={data?.competitorLeaderboard || []}
-          hasScanData={hasCompletedScan}
-        />
+        <ProviderHeatmap matrix={data?.providerMatrix ?? { providers: [], rows: [] }} />
       </div>
 
       {/* Top Sources & Domain Citations Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <TopSourcesCard
-          totalSourcesCount={sourcesData?.totalSourcesCount ?? 0}
-          breakdown={sourcesData?.breakdown ?? []}
+          totalSourcesCount={activeSources?.totalSourcesCount ?? 0}
+          breakdown={activeSources?.breakdown ?? []}
         />
         <SourcesDomainTable
-          domains={sourcesData?.topDomains ?? []}
+          domains={activeSources?.topDomains ?? []}
         />
       </div>
 
-      {/* Prompts & Recommendations Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PromptPerformance
-          topPrompts={data?.promptPerformance?.topPrompts || []}
-          missingOpportunities={data?.promptPerformance?.missingOpportunities || []}
-        />
-        <RecommendationsList
-          recommendations={data?.recommendations || []}
-        />
-      </div>
+      {/* Prompt Performance */}
+      <PromptPerformance
+        topPrompts={data?.promptPerformance?.topPrompts || []}
+        missingOpportunities={data?.promptPerformance?.missingOpportunities || []}
+      />
     </div>
   );
 }

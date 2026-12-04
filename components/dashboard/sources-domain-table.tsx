@@ -29,11 +29,11 @@ export function SourcesDomainTable({ domains }: SourcesDomainTableProps) {
 
   return (
     <>
-      <Card className="border-border bg-card/60 backdrop-blur-sm flex flex-col justify-between">
+      <Card className="bg-card flex flex-col justify-between">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold text-foreground flex items-center justify-between">
+          <CardTitle className="text-sm font-medium text-foreground flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-primary" />
+              <Globe className="h-4 w-4 text-muted-foreground" />
               <span>Discovered Sources</span>
             </span>
             <Button
@@ -54,9 +54,9 @@ export function SourcesDomainTable({ domains }: SourcesDomainTableProps) {
               No citation sources recorded yet. Run a scan to discover AI search web sources.
             </div>
           ) : (
-            <div className="border border-border/80 rounded-lg overflow-hidden">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-secondary/30 border-b border-border/80 text-muted-foreground font-medium uppercase text-[10px]">
+            <div className="border border-border/70 rounded-lg overflow-hidden">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-secondary/50 border-b border-border/70 text-muted-foreground font-medium uppercase tracking-wide text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Domain</th>
                     <th className="py-2.5 px-3 text-right">Used</th>
@@ -64,11 +64,11 @@ export function SourcesDomainTable({ domains }: SourcesDomainTableProps) {
                     <th className="py-2.5 px-3 text-center">Type</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-border/50">
                   {visibleDomains.map((row) => (
                     <tr
                       key={row.domain}
-                      className="hover:bg-secondary/20 transition-colors"
+                      className="hover:bg-secondary/40 transition-colors"
                     >
                       <td className="py-2.5 px-3">
                         <a
@@ -91,18 +91,18 @@ export function SourcesDomainTable({ domains }: SourcesDomainTableProps) {
                         </a>
                       </td>
 
-                      <td className="py-2.5 px-3 text-right font-bold text-foreground font-mono">
+                      <td className="py-2.5 px-3 text-right font-medium text-foreground tabular-nums">
                         {row.usedPercentage}%
                       </td>
 
-                      <td className="py-2.5 px-3 text-right font-medium text-foreground font-mono">
+                      <td className="py-2.5 px-3 text-right text-muted-foreground tabular-nums">
                         {row.avgCitations.toFixed(1)}
                       </td>
 
                       <td className="py-2.5 px-3 text-center">
                         <Badge
                           variant="outline"
-                          className={`text-[10px] px-2 py-0.5 border font-semibold ${
+                          className={`text-[10px] px-1.5 py-0 border font-medium ${
                             BADGE_STYLES[row.typeBadgeVariant] || BADGE_STYLES.other
                           }`}
                         >

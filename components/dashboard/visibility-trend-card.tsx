@@ -126,12 +126,12 @@ export function VisibilityTrendCard({ trend, onRunScan }: VisibilityTrendCardPro
   };
 
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm relative">
+    <Card className="bg-card relative">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground flex items-center justify-between">
+        <CardTitle className="text-sm font-medium text-foreground flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" />
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
               Visibility
             </span>
             <p className="text-xs font-normal text-muted-foreground">

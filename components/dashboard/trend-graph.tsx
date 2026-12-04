@@ -42,11 +42,11 @@ export function TrendGraph({ trend, onRunScan }: TrendGraphProps) {
       : "";
 
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm">
+    <Card className="bg-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground flex items-center justify-between">
+        <CardTitle className="text-sm font-medium text-foreground flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-primary" />
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
             Visibility Score History
           </span>
           {hasHistory && (

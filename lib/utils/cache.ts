@@ -12,7 +12,7 @@ export const SCAN_CACHE_TTL_SECONDS = 24 * 60 * 60;
 let redis: Redis | null = null;
 let redisInitialized = false;
 
-function getRedis(): Redis | null {
+export function getRedis(): Redis | null {
   if (!redisInitialized) {
     redisInitialized = true;
     const url = process.env.UPSTASH_REDIS_REST_URL;

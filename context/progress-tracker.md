@@ -186,6 +186,56 @@ Update this file after every meaningful implementation change.
 
 ## Completed (Recent)
 
+- Landing page redesign for conversion (2026-12-03), guided by Mobbin references (Better Stack, Visitors, Ploy hero; Mixpanel/Framer feature rows; Sprig/Clerk pricing; Retool/fal footer) and the design-taste-frontend house rules:
+  1. Page cut from 11 sections (~11,800px) to 7: Hero → Product tour → How it works → Pricing → FAQ → Final CTA → Footer. `ScanPreviewShowcase`, `WhatYouDiscover`, `UseCases`, `RecommendationsShowcase`, `ScoreExplainer`, `RetentionTracking` and `LiveDomainChecker` are no longer rendered (files kept).
+  2. Honesty fixes: the hero checker showed a fake "Preliminary Scan Completed" result (score hashed from the domain string, hard-coded "Missing in 58%"); replaced by `domain-scan-form.tsx`, which sends the domain to sign-up. The sample report labelled "Real Report Output" (hand-written mock) is replaced by real screenshots of `/demo` in `public/landing/` (regenerate after dashboard changes).
+  3. Hero: "Is AI recommending you?", one sentence, one form, reassurance line, live-demo link, then the real dashboard image linked to `/demo`. No eyebrow pills, gradient text, glows or check-icon rows.
+  4. `product-tour.tsx`: four alternating rows (rankings, model grid, fix list, trend), each a claim plus a real crop. Free vs Pro providers stated where relevant.
+  5. Navbar: plain solid bar, four links, Live demo / Sign in / Get started. Footer: links plus full-width wordmark.
+  6. Primary landing buttons use dark ink on blue (5.9:1) instead of white (3.2:1).
+  7. Motion: CSS hero entrance + `landing-reveal.tsx` (IntersectionObserver, staggered, content only hidden once the script runs; respects reduced motion). Verified 35 moving elements with motion allowed.
+  8. Fixed app-wide font bug: `globals.css` had `--font-sans: var(--font-sans)` (self-reference), so Geist never applied anywhere; now `var(--font-geist-sans)` / `--font-mono: var(--font-geist-mono)`.
+  9. Dashboard: score card no longer pushes the gauge to the bottom when stretched to the factor card's height.
+  10. Open: no real Pro price exists in code, so the Pro card says "Price shown at checkout". Cookie banner (global) still uses 11–12px text and covers the bottom of the screen until dismissed.
+
+- Dashboard visual polish pass (2026-12-03), guided by Mobbin dark analytics references (Mintlify, Featurebase, Sweatpals, StackAI); existing tokens and theme unchanged:
+  1. Card chrome: dropped `bg-card/60 backdrop-blur-sm` for solid `bg-card`; card titles `text-sm font-medium`; title icons muted instead of primary-blue.
+  2. Score card: thin SVG progress ring (danger/warning/success strokes) with a large tabular number replaces the thick bordered circle; the duplicate "AI Visibility Score" heading now shows the active tab label.
+  3. Scan Coverage: KPI strip split by hairlines (`gap-px` grid on a border-coloured background) instead of four boxed tiles; larger tabular numbers; summary sentence muted; provider pills use a status dot instead of robot icons.
+  4. Tables (rankings, heatmap, sources): one header style (tinted row, 11px uppercase tracking-wide), `tabular-nums` instead of `font-mono`, quieter badges; your row in rankings gets a left accent bar; sentiment shown as a coloured dot + number.
+  5. Recommendations: priority shown as a dot + label, category as plain text, lighter tiles; impact badge right-aligned.
+  6. 224 tests passing, `tsc` and eslint clean; verified on `/demo` with screenshots.
+
+- Competitor rankings + brand × AI model heatmap (2026-12-03):
+  1. Pure `lib/scoring/leaderboard.ts` (`buildLeaderboard`, `withVisibilityChange`) now backs both `getCompetitorLeaderboard` and the demo. The tracked brand is included as a row (`isPrimary`, "You" badge), with share of voice and visibility change (pp) vs the previous completed scan.
+  2. Pure `lib/scoring/provider-matrix.ts` + `getProviderMatrix`: visibility per AI provider for the top 6 brands (always including yours). Rendered by `components/dashboard/provider-heatmap.tsx`.
+  3. Layout: Competitor Rankings is a full-width row under Recommendations; Visibility Trend now pairs with the heatmap.
+  4. Provider display names moved to `lib/providers/display.ts` (client-safe, no Prisma import).
+  5. Source-type tags were already present in `sources-domain-table.tsx`; no change needed.
+  6. Known inconsistency: the leaderboard scores sentiment on an 85/50/15 scale, while the score factor uses 100/50/0, so your sentiment reads differently in the two places (75 vs 86 on the demo).
+  7. 197 tests passing, `tsc` and eslint clean; tables verified on `/demo` via DOM (screenshots timed out).
+
+- Real onboarding analysis + competitors (2026-12-03), replacing the simulated "Analyze My Business" step (600 ms timeout + hard-coded heuristics):
+  1. `POST /api/onboarding/analyze` (Clerk auth, 10/hour/user via `lib/utils/rate-limit.ts`, 24 h Redis cache per domain): reads homepage metadata, then one call on the default free provider (`resolveDefaultProviders`) infers brand, what you sell, who it's for, and up to 5 competitors. Falls back to homepage-only, then to manual entry; `source` ("ai" | "homepage" | "none") drives honest UI copy.
+  2. `lib/onboarding/fetch-homepage.ts`: SSRF guards (public DNS only, redirects re-validated, ports 80/443, 5 s timeout, 512 KB cap). Verified live: example.com and github.com read; localtest.me (→127.0.0.1) refused. Residual risk: DNS rebinding between lookup and fetch.
+  3. Pure, tested helpers in `lib/onboarding/homepage-meta.ts` and `lib/onboarding/profile.ts` (prompt, reply parsing, input sanitizers).
+  4. `POST /api/domain` now accepts `name` (brand name; previously always the domain) and `competitors` (≤5, saved to `Competitor` with `isAutoDiscovered`). The brand name flows into scan prompts.
+  5. Onboarding form: editable competitor chips (AI-suggested marked), add-by-domain, editor opens automatically when details are missing.
+  6. 224 tests passing, `tsc` and eslint clean. Not verified end to end in the browser: onboarding needs a signed-in Clerk session.
+
+- Change-since-last-scan indicators (2026-12-03):
+  1. `DashboardData.previousScore` (all-searches `ScoredScan` of the completed scan before the latest), loaded in `getDashboardData` and built in the demo dashboard.
+  2. Pure helper `lib/scoring/deltas.ts` (`computeScanDeltas`, `mentionRatePercent`) with tests; mention-rate change compares rates, not raw counts.
+  3. `DeltaChip` (`components/dashboard/delta-chip.tsx`) shown next to the score on the "All searches" tab (pts) and on the Mention rate tile (pp). Hidden when there is no previous scan.
+  4. 186 tests passing, `tsc` and eslint clean; checked on `/demo`.
+
+- Recommendations surfaced and made actionable (2026-12-03, Mobbin-informed dashboard pass):
+  1. `RecommendationsList` moved from the bottom grid to a full-width row directly under the KPI overview in `components/dashboard/dashboard-content.tsx`; `PromptPerformance` now takes its own full-width row at the bottom.
+  2. Each recommendation has a done toggle (optimistic, rolls back on error) and a `+X% est. impact` badge rendered only when `estimatedImpact` is non-null. The generator still emits `null` by design (no unsupported numeric claims), so the badge stays hidden until a grounded impact model exists.
+  3. New `PATCH /api/recommendations/:id` (`{ completed: boolean }`, Clerk auth + company ownership via `setRecommendationCompleted` in `lib/db/recommendations.ts`), client `lib/api/recommendations.ts`, event `RECOMMENDATION_TOGGLED`. Demo mode toggles locally only.
+  4. Completed items stay visible (struck through) until the next reload; `getRecommendationsForCompany` still returns pending items only, and re-scans keep completed rows.
+  5. Added `lib/db/recommendations.test.ts`; 180 tests passing, `tsc` and eslint clean.
+
 - Free-tier single-model constraint (2026-09-09): Free-tier users may enable at most **one** free AI model at a time (radio-button semantics).
   1. Added `FREE_TIER_MAX_ENABLED = 1` constant and `capFreeProviders()` helper to `lib/providers/tiers.ts`.
   2. Updated `resolveEffectiveProviders` to slice the effective set to 1 for non-entitled users.

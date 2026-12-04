@@ -33,7 +33,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 /** Create the user's company. → POST /api/domain */
 export function createCompany(
   domain: string,
-  options?: { industry?: string; productDescription?: string }
+  options?: {
+    industry?: string;
+    productDescription?: string;
+    name?: string;
+    competitors?: { name: string; domain: string; isAutoDiscovered: boolean }[];
+  }
 ) {
   return request<void>("/api/domain", {
     method: "POST",
@@ -41,6 +46,8 @@ export function createCompany(
       domain,
       industry: options?.industry,
       productDescription: options?.productDescription,
+      name: options?.name,
+      competitors: options?.competitors,
     }),
   });
 }

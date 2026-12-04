@@ -1,9 +1,11 @@
 "use client";
 
-import { CheckCircle2, ChevronDown, Sparkles, Compass } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { trackClientEvent } from "@/lib/analytics/posthog-client";
 import { EVENTS } from "@/lib/analytics/events";
-import { LiveDomainChecker } from "@/components/landing/live-domain-checker";
+import { DomainScanForm } from "@/components/landing/domain-scan-form";
 
 export function LandingHero() {
   const handleCtaClick = (ctaName: string) => {
@@ -11,72 +13,51 @@ export function LandingHero() {
   };
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60 bg-gradient-to-b from-[#080B12] via-[#0D121F] to-[#080B12]">
-      {/* Subtle Background Glows (Blue -> Violet) */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[380px] bg-[#5B8CFF]/10 blur-[130px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-1/3 right-1/4 w-[400px] h-[300px] bg-[#8B6CFF]/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
-        {/* Eyebrow Badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#141A26] border border-[#252D3A] text-xs font-semibold tracking-wider uppercase text-[#9AA4B2] shadow-sm">
-          <Sparkles className="h-3.5 w-3.5 text-[#5B8CFF]" />
-          <span>AI Search Visibility</span>
-        </div>
-
-        {/* Primary Headline */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#F5F7FA] leading-[1.12]">
-          See how AI search engines <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-[#5B8CFF] to-[#8B6CFF] bg-clip-text text-transparent">
-            recommend your brand.
-          </span>
+    <section className="bg-background pt-14 md:pt-20">
+      <div id="hero-scan" className="mx-auto max-w-5xl scroll-mt-24 px-4 text-center sm:px-6">
+        <h1 className="landing-rise text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-text-primary sm:text-6xl md:text-7xl">
+          Is AI recommending you?
         </h1>
 
-        {/* Supporting Copy */}
-        <p className="mx-auto max-w-3xl text-base sm:text-lg md:text-xl text-[#9AA4B2] leading-relaxed">
-          AnswerOS shows where your brand appears in ChatGPT, Claude, Gemini, and other AI search experiences—including your ranking, competitors, cited sources, and what to improve.
+        <p className="landing-rise landing-delay-1 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-primary/90">
+          AnswerOS asks AI assistants the questions your buyers ask, then shows who gets recommended, why, and what to
+          publish so it&apos;s you next time.
         </p>
 
-        {/* Plain-English Definition Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#101521]/90 border border-[#252D3A] text-xs sm:text-sm text-[#F5F7FA]/90">
-          <Compass className="h-4 w-4 text-[#5B8CFF] shrink-0" />
-          <span>
-            <strong className="text-white font-semibold">AI visibility</strong> = how often your brand appears when potential customers ask AI for recommendations.
-          </span>
+        <div className="landing-rise landing-delay-2 mx-auto mt-10 max-w-xl">
+          <DomainScanForm inputId="hero-domain-input" ctaName="hero_scan" />
+          <p className="mt-4 text-sm text-text-secondary">
+            Your first scan is free. No credit card. Results in a few minutes.
+          </p>
+          <Link
+            href="/demo"
+            onClick={() => handleCtaClick("hero_live_demo")}
+            className="group mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-primary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Or explore the live demo first
+            <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </Link>
         </div>
+      </div>
 
-        {/* Interactive Live Domain Checker Form */}
-        <LiveDomainChecker />
-
-        {/* Trust Badges & Secondary CTA */}
-        <div className="flex flex-col items-center justify-center gap-4 pt-3">
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-[#9AA4B2]">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#29C78F]" />
-              <span>No credit card</span>
-            </div>
-            <span className="text-[#252D3A]">•</span>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#29C78F]" />
-              <span>Free scan</span>
-            </div>
-            <span className="text-[#252D3A]">•</span>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#29C78F]" />
-              <span>Results in minutes</span>
-            </div>
-          </div>
-
-          <div className="pt-2">
-            <a
-              href="#sample-report"
-              onClick={() => handleCtaClick("hero_see_sample_report")}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#9AA4B2] hover:text-[#5B8CFF] transition-colors py-1 px-3 rounded-md hover:bg-[#101521]"
-            >
-              <span>See a Sample Report</span>
-              <ChevronDown className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
+      {/* The real product, from the demo workspace */}
+      <div className="landing-rise landing-delay-3 mx-auto mt-12 max-w-6xl px-4 sm:px-6 md:mt-14">
+        <Link
+          href="/demo"
+          onClick={() => handleCtaClick("hero_product_image")}
+          aria-label="Open the live demo dashboard"
+          className="group block overflow-hidden rounded-t-xl bg-bg-surface p-2 pb-0 transition-colors hover:bg-bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-3 sm:pb-0"
+        >
+          <Image
+            src="/landing/dashboard-demo.png"
+            alt="AnswerOS dashboard for a sample brand: AI visibility score of 62 out of 100, the five factors behind it, and a mention rate of 55% across 40 AI searches."
+            width={2560}
+            height={1580}
+            priority
+            sizes="(min-width: 1152px) 1128px, 100vw"
+            className="landing-hero-shot h-auto w-full rounded-t-lg"
+          />
+        </Link>
       </div>
     </section>
   );

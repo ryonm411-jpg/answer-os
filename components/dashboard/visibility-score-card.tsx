@@ -6,12 +6,25 @@ import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ScoredScan } from "@/lib/scoring/calculator";
+import { DeltaChip } from "./delta-chip";
+
+const GAUGE_RADIUS = 44;
+const GAUGE_CIRCUMFERENCE = 2 * Math.PI * GAUGE_RADIUS;
+
+/** Gauge colour follows the danger → warning → success scale from ui-context. */
+function getScoreStrokeClass(val: number): string {
+  if (val >= 70) return "stroke-accent-success";
+  if (val >= 40) return "stroke-accent-warning";
+  return "stroke-accent-danger";
+}
 
 interface VisibilityScoreCardProps {
   score: ScoredScan | null;
   brandedScore?: ScoredScan | null;
   unbrandedScore?: ScoredScan | null;
   completedAt: string | null;
+  /** Change in the all-searches score since the previous scan (shown on the "All searches" tab only). */
+  scoreDelta?: number | null;
   activeTab?: "overall" | "branded" | "organic";
   onTabChange?: (tab: "overall" | "branded" | "organic") => void;
 }
@@ -21,6 +34,7 @@ export function VisibilityScoreCard({
   brandedScore,
   unbrandedScore,
   completedAt,
+  scoreDelta = null,
   activeTab: controlledTab,
   onTabChange,
 }: VisibilityScoreCardProps) {
@@ -43,14 +57,6 @@ export function VisibilityScoreCard({
 
   const numericScore = currentScoreObj?.score ?? null;
 
-  // Determine score color badge/ring status
-  const getScoreColorClass = (val: number | null) => {
-    if (val === null) return "text-muted-foreground border-border";
-    if (val >= 70) return "text-emerald-500 border-emerald-500/30 bg-emerald-500/10";
-    if (val >= 40) return "text-amber-500 border-amber-500/30 bg-amber-500/10";
-    return "text-rose-500 border-rose-500/30 bg-rose-500/10";
-  };
-
   const getTabDescription = () => {
     if (numericScore === null) {
       return "Run a scan to see how often AI recommends your brand when customers search for products or services like yours.";
@@ -67,9 +73,9 @@ export function VisibilityScoreCard({
   const tabLabel = activeTab === "branded" ? "Brand searches" : activeTab === "organic" ? "General searches" : "All searches";
 
   return (
-    <Card className="border-border bg-card/60 backdrop-blur-sm relative overflow-hidden flex flex-col justify-between">
+    <Card className="bg-card relative overflow-hidden flex flex-col">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+        <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
           AI Visibility Score
           <Tooltip>
             <TooltipTrigger aria-label="Score calculation info" className="text-muted-foreground hover:text-foreground">
@@ -105,32 +111,46 @@ export function VisibilityScoreCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4 pt-2">
+      <CardContent className="flex flex-1 items-center pt-2">
         <div className="flex items-center gap-6">
           {/* Big Score Display */}
-          <div
-            className={`flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full border-4 font-bold transition-colors ${getScoreColorClass(
-              numericScore
-            )}`}
-          >
-            {numericScore !== null ? (
-              <>
-                <span className="text-3xl tracking-tight">{numericScore}</span>
-                <span className="text-[10px] text-muted-foreground uppercase font-medium">/ 100</span>
-              </>
-            ) : (
-              <span className="text-xs text-center px-1 font-medium text-muted-foreground">No Score</span>
-            )}
+          <div className="relative h-28 w-28 shrink-0">
+            <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+              <circle cx="50" cy="50" r={GAUGE_RADIUS} fill="none" strokeWidth="6" className="stroke-secondary" />
+              {numericScore !== null && (
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={GAUGE_RADIUS}
+                  fill="none"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={GAUGE_CIRCUMFERENCE}
+                  strokeDashoffset={GAUGE_CIRCUMFERENCE * (1 - Math.min(Math.max(numericScore, 0), 100) / 100)}
+                  className={`transition-[stroke-dashoffset] duration-700 ease-out ${getScoreStrokeClass(numericScore)}`}
+                />
+              )}
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              {numericScore !== null ? (
+                <>
+                  <span className="text-4xl font-semibold tracking-tight tabular-nums text-foreground">{numericScore}</span>
+                  <span className="text-[10px] font-medium text-muted-foreground">of 100</span>
+                </>
+              ) : (
+                <span className="text-xs font-medium text-muted-foreground">No score</span>
+              )}
+            </div>
           </div>
 
           <div className="space-y-1.5 min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <div className="text-lg font-semibold text-foreground">
-                {numericScore !== null ? `AI Visibility Score` : "No score yet"}
+              <div className="text-base font-medium text-foreground">
+                {numericScore !== null ? tabLabel : "No score yet"}
               </div>
-              <span className="text-xs font-medium text-muted-foreground">
-                ({tabLabel})
-              </span>
+              {activeTab === "overall" && numericScore !== null && (
+                <DeltaChip value={scoreDelta} unit="pts" />
+              )}
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {getTabDescription()}

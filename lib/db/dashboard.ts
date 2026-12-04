@@ -2,6 +2,11 @@ import { prisma } from "./prisma";
 import { getCompanyScoreForScan } from "./scoring";
 import { calculateVisibilityScore, type ScoredScan, type ScoreResultRow } from "@/lib/scoring/calculator";
 import { normalizeEntityName } from "@/lib/utils/entity";
+import { buildLeaderboard, withVisibilityChange, type LeaderboardRow } from "@/lib/scoring/leaderboard";
+import { buildProviderMatrix, type ProviderMatrix } from "@/lib/scoring/provider-matrix";
+import { PROVIDER_ITEMS } from "@/lib/providers/display";
+
+export type { ProviderMatrix };
 
 export interface PromptPerformanceItem {
   promptId: string;
@@ -37,10 +42,8 @@ export interface DashboardTrendPoint {
   score: number | null;
 }
 
-export interface ProviderMetricItem {
-  name: string;
-  model: string;
-}
+export type { ProviderMetricItem } from "@/lib/providers/display";
+import type { ProviderMetricItem } from "@/lib/providers/display";
 
 export interface LatestScanSummary {
   id: string;
@@ -68,14 +71,7 @@ export interface MultiBrandTrendPoint {
   brands: BrandVisibilityPoint[];
 }
 
-export interface CompetitorLeaderboardRow {
-  rank: number;
-  name: string;
-  logoUrl?: string;
-  visibilityPercent: number; // e.g. 60%
-  sentimentScore: number; // e.g. 72
-  averagePosition: number; // e.g. 2.7
-}
+export type CompetitorLeaderboardRow = LeaderboardRow;
 
 export interface StarterPromptItem {
   id: string;
@@ -94,6 +90,8 @@ export interface DashboardData {
   latestScan: LatestScanSummary | null;
   latestCompletedScanId: string | null;
   score: ScoredScan | null;
+  /** All-searches score of the completed scan before the latest one, for change indicators */
+  previousScore: ScoredScan | null;
   brandedScore: ScoredScan | null;
   unbrandedScore: ScoredScan | null;
   brandedPromptCount: number;
@@ -102,6 +100,8 @@ export interface DashboardData {
   trend: DashboardTrendPoint[];
   multiBrandTrend: MultiBrandTrendPoint[];
   competitorLeaderboard: CompetitorLeaderboardRow[];
+  /** Brand × AI provider visibility for the latest scan (top brands only) */
+  providerMatrix: ProviderMatrix;
   promptPerformance: {
     topPrompts: PromptPerformanceItem[];
     missingOpportunities: PromptPerformanceItem[];
@@ -109,6 +109,7 @@ export interface DashboardData {
   competitorMentions: CompetitorMentionItem[];
   recommendations: DashboardRecommendationItem[];
 }
+
 
 /** Get the latest scan metadata for status display */
 export async function getLatestScanForCompany(companyId: string): Promise<LatestScanSummary | null> {
@@ -147,18 +148,9 @@ export async function getLatestScanForCompany(companyId: string): Promise<Latest
   const errorChecks = Math.max(0, totalChecks - validChecks);
   const coverageRate = totalChecks > 0 ? validChecks / totalChecks : 1.0;
 
-  const PRISMA_TO_PROVIDER_ITEM: Record<string, ProviderMetricItem> = {
-    OPENAI: { name: "ChatGPT", model: "OpenAI" },
-    ANTHROPIC: { name: "Claude", model: "Anthropic" },
-    GEMINI: { name: "Gemini", model: "Google" },
-    PERPLEXITY: { name: "Perplexity", model: "Sonar" },
-    GROQ: { name: "Groq LPU", model: "Llama 3.3 70B" },
-    NVIDIA: { name: "NVIDIA NIM", model: "Enterprise NIM" },
-    OPENROUTER: { name: "OpenRouter", model: "Free Pool" },
-  };
 
   const activeProviders = scan.results
-    .map((r) => PRISMA_TO_PROVIDER_ITEM[r.provider as string])
+    .map((r) => PROVIDER_ITEMS[r.provider as string])
     .filter(Boolean) as ProviderMetricItem[];
 
   return {
@@ -381,11 +373,12 @@ export async function getDashboardData(companyId: string): Promise<DashboardData
 
   const latestScan = await getLatestScanForCompany(companyId);
 
-  // Latest completed scan ID for prompt performance and competitor mentions
-  const latestCompletedScan = await prisma.scan.findFirst({
+  // Latest two completed scans: the latest drives the dashboard, the one before it feeds change indicators
+  const [latestCompletedScan, previousCompletedScan] = await prisma.scan.findMany({
     where: { companyId, status: "COMPLETED" },
     orderBy: { completedAt: "desc" },
     select: { id: true },
+    take: 2,
   });
 
   const latestCompletedScanId = latestCompletedScan ? latestCompletedScan.id : null;
@@ -397,6 +390,10 @@ export async function getDashboardData(companyId: string): Promise<DashboardData
         getCompanyScoreForScan(latestCompletedScan, "UNBRANDED"),
       ])
     : [null, null, null];
+
+  const previousScore = previousCompletedScan
+    ? await getCompanyScoreForScan(previousCompletedScan, "ALL")
+    : null;
 
   const brandedPromptCount = await prisma.prompt.count({
     where: { archivedAt: null, promptType: "BRANDED", OR: [{ companyId }, { companyId: null }] },
@@ -435,7 +432,12 @@ export async function getDashboardData(companyId: string): Promise<DashboardData
   const trend = await getCompanyScoreHistory(companyId);
 
   const multiBrandTrend = await getMultiBrandScoreHistory(companyId);
-  const competitorLeaderboard = await getCompetitorLeaderboard(latestCompletedScanId);
+  const [currentLeaderboard, previousLeaderboard] = await Promise.all([
+    getCompetitorLeaderboard(latestCompletedScanId, company.name),
+    previousCompletedScan ? getCompetitorLeaderboard(previousCompletedScan.id, company.name) : Promise.resolve(null),
+  ]);
+  const competitorLeaderboard = withVisibilityChange(currentLeaderboard, previousLeaderboard);
+  const providerMatrix = await getProviderMatrix(latestCompletedScanId, matrixBrands(competitorLeaderboard));
   const promptPerformance = await getPromptPerformanceForScan(latestCompletedScanId);
   const competitorMentions = await getCompetitorMentionsForScan(latestCompletedScanId);
   const recommendations = await getRecommendationsForCompany(companyId);
@@ -445,6 +447,7 @@ export async function getDashboardData(companyId: string): Promise<DashboardData
     latestScan,
     latestCompletedScanId,
     score,
+    previousScore,
     brandedScore,
     unbrandedScore,
     brandedPromptCount,
@@ -453,6 +456,7 @@ export async function getDashboardData(companyId: string): Promise<DashboardData
     trend,
     multiBrandTrend,
     competitorLeaderboard,
+    providerMatrix,
     promptPerformance,
     competitorMentions,
     recommendations,
@@ -617,90 +621,62 @@ export async function getMultiBrandScoreHistory(
 }
 
 /** Get competitor leaderboard rows for a scan */
-export async function getCompetitorLeaderboard(scanId: string | null): Promise<CompetitorLeaderboardRow[]> {
+/** Brands shown in the provider matrix: the top 6 by visibility, always including your own. */
+export function matrixBrands(leaderboard: CompetitorLeaderboardRow[], limit = 6) {
+  return leaderboard
+    .filter((row, i) => i < limit || row.isPrimary)
+    .map((row) => ({ name: row.name, isPrimary: row.isPrimary }));
+}
+
+/** Per-provider visibility for the given brands in one scan */
+export async function getProviderMatrix(
+  scanId: string | null,
+  brands: { name: string; isPrimary: boolean }[]
+): Promise<ProviderMatrix> {
+  if (!scanId || brands.length === 0) return { providers: [], rows: [] };
+
+  const results = await prisma.scanResult.findMany({
+    where: { scanId },
+    select: { provider: true, mentioned: true, competitorsMentioned: true, error: true },
+  });
+
+  return buildProviderMatrix(
+    results.map((r) => ({
+      provider: r.provider,
+      mentioned: r.mentioned,
+      competitors: Array.isArray(r.competitorsMentioned)
+        ? (r.competitorsMentioned as { name?: unknown }[])
+            .filter((c): c is { name: string } => typeof c?.name === "string")
+        : [],
+      error: r.error,
+    })),
+    brands
+  );
+}
+
+export async function getCompetitorLeaderboard(
+  scanId: string | null,
+  primaryName: string
+): Promise<CompetitorLeaderboardRow[]> {
   if (!scanId) return [];
 
   const results = await prisma.scanResult.findMany({
-    where: { scanId, error: null },
+    where: { scanId },
+    select: { mentioned: true, position: true, sentiment: true, competitorsMentioned: true, error: true },
   });
 
-  const totalValidChecks = results.length;
-  if (totalValidChecks === 0) return [];
-
-  const compStats = new Map<
-    string,
-    {
-      name: string;
-      mentions: number;
-      sentiments: number[];
-      positions: number[];
-    }
-  >();
-
-  for (const r of results) {
-    if (Array.isArray(r.competitorsMentioned)) {
-      for (const item of r.competitorsMentioned as { name?: unknown; position?: unknown; sentiment?: unknown }[]) {
-        if (typeof item?.name === "string" && item.name.trim().length > 0) {
-          const rawName = item.name.trim();
-          const cName = normalizeEntityName(rawName);
-          const lower = cName.toLowerCase();
-          if (!cName || lower === "otherco" || lower === "other company" || lower === "unknown competitor" || lower === "other" || lower === "n/a") {
-            continue;
-          }
-          let entry = compStats.get(cName);
-          if (!entry) {
-            entry = { name: cName, mentions: 0, sentiments: [], positions: [] };
-            compStats.set(cName, entry);
-          }
-          entry.mentions += 1;
-
-          if (typeof item.sentiment === "string") {
-            const upper = item.sentiment.toUpperCase();
-            if (upper === "POSITIVE") entry.sentiments.push(85);
-            else if (upper === "NEGATIVE") entry.sentiments.push(15);
-            else entry.sentiments.push(50);
-          } else if (typeof item.sentiment === "number") {
-            entry.sentiments.push(Math.min(100, Math.max(0, item.sentiment)));
-          } else {
-            entry.sentiments.push(50);
-          }
-
-          if (typeof item.position === "number" && item.position > 0) {
-            entry.positions.push(item.position);
-          }
-        }
-      }
-    }
-  }
-
-  const rows: CompetitorLeaderboardRow[] = Array.from(compStats.values()).map((stat) => {
-    const visibilityPercent = Math.round((stat.mentions / totalValidChecks) * 100);
-    const avgSentiment = stat.sentiments.length > 0
-      ? Math.round(stat.sentiments.reduce((a, b) => a + b, 0) / stat.sentiments.length)
-      : 50;
-    const avgPosition = stat.positions.length > 0
-      ? Math.round((stat.positions.reduce((a, b) => a + b, 0) / stat.positions.length) * 10) / 10
-      : 3.0;
-
-    return {
-      rank: 0,
-      name: stat.name,
-      visibilityPercent,
-      sentimentScore: avgSentiment,
-      averagePosition: avgPosition,
-    };
-  });
-
-  rows.sort((a, b) => {
-    if (b.visibilityPercent !== a.visibilityPercent) return b.visibilityPercent - a.visibilityPercent;
-    if (b.sentimentScore !== a.sentimentScore) return b.sentimentScore - a.sentimentScore;
-    return a.averagePosition - b.averagePosition;
-  });
-
-  rows.forEach((row, index) => {
-    row.rank = index + 1;
-  });
-
-  return rows;
+  return buildLeaderboard(
+    results.map((r) => ({
+      mentioned: r.mentioned,
+      position: r.position,
+      sentiment: r.sentiment,
+      competitors: Array.isArray(r.competitorsMentioned)
+        ? (r.competitorsMentioned as { name?: unknown; position?: unknown; sentiment?: unknown }[])
+            .filter((c): c is { name: string; position?: unknown; sentiment?: unknown } => typeof c?.name === "string")
+        : [],
+      error: r.error,
+    })),
+    primaryName
+  );
 }
 

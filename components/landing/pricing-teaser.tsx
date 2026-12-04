@@ -1,31 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { trackClientEvent } from "@/lib/analytics/posthog-client";
 import { EVENTS } from "@/lib/analytics/events";
 import { cn } from "@/lib/utils";
 
 const FREE_FEATURES = [
-  "Free initial AI visibility scan",
-  "3 Core AI Providers: Gemini, Groq, NVIDIA NIM",
-  "Prompt review workspace & AI suggestions",
-  "Core visibility report & 0–100 score",
-  "Competitor mention insights & share of voice",
-  "Actionable, evidence-based recommendations",
-  "No credit card required to start",
+  "Your first AI visibility scan",
+  "Gemini, Groq and NVIDIA NIM",
+  "Prompt workspace with suggested buyer questions",
+  "0–100 visibility score and competitor rankings",
+  "Evidence-based recommendations",
 ];
 
 const PRO_FEATURES = [
-  "Everything in Free tier included",
-  "3 Premium AI Providers: OpenAI, Claude, Perplexity",
-  "Full 6 AI providers monitoring & scanning",
-  "Historical visibility tracking & trend curves",
-  "Recurring re-scans & competitor movement alerts",
-  "Expanded prompt library sets",
-  "Self-serve Stripe billing & cancel anytime",
+  "Everything in Free",
+  "Adds ChatGPT, Claude and Perplexity",
+  "Full visibility history and trend charts",
+  "Recurring scans and competitor movement",
+  "Larger prompt sets",
+  "Billed monthly through Stripe, cancel anytime",
 ];
 
 export function PricingTeaser() {
@@ -34,117 +29,78 @@ export function PricingTeaser() {
   };
 
   return (
-    <section id="pricing" className="py-20 md:py-24 border-b border-[#252D3A] bg-[#080B12]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <Badge
-            variant="outline"
-            className="px-3 py-1 text-xs font-medium border-[#252D3A] bg-[#141A26] text-[#5B8CFF] uppercase tracking-wider"
+    <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 bg-background py-28 md:py-40">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="landing-reveal max-w-3xl">
+          <h2
+            id="pricing-heading"
+            className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-text-primary md:text-6xl"
           >
-            Clear, Transparent Tiers
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#F5F7FA]">
-            Start free. Upgrade when you need more AI models.
+            Start free, add models later
           </h2>
-          <p className="text-base sm:text-lg text-[#9AA4B2]">
-            Audit your brand today on our free AI providers. Unlock premium models and historical tracking with a single flat monthly subscription.
+          <p className="mt-5 text-lg leading-relaxed text-text-primary/90">
+            Scan on three free AI providers today. Upgrade when you want the assistants your buyers use most, plus
+            history and recurring scans.
           </p>
         </div>
 
-        {/* Free vs Pro Side-by-Side Comparison */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
-          {/* FREE TIER CARD */}
-          <div className="rounded-2xl border border-[#252D3A] bg-[#141A26]/70 p-6 sm:p-8 space-y-6 flex flex-col justify-between shadow-lg">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold text-[#F5F7FA]">Free Tier</h3>
-                  <p className="text-xs text-[#9AA4B2] mt-0.5">Explore your AI search footprint</p>
-                </div>
-                <Badge variant="outline" className="border-[#252D3A] bg-[#101521] text-[#9AA4B2] text-xs">
-                  Free Forever
-                </Badge>
-              </div>
-
-              <div className="flex items-baseline gap-1 pt-2">
-                <span className="text-4xl font-extrabold text-[#F5F7FA]">$0</span>
-                <span className="text-xs text-[#9AA4B2]">/ month</span>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[#252D3A]">
-                {FREE_FEATURES.map((feat, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#F5F7FA]/90">
-                    <Check className="h-4 w-4 text-[#29C78F] shrink-0 mt-0.5" />
-                    <span>{feat}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-6">
-              <a
-                href="#hero-scan"
-                onClick={() => handleCtaClick("free_tier")}
-                className={cn(
-                  buttonVariants({ size: "lg", variant: "outline" }),
-                  "w-full h-11 text-sm font-semibold border-[#252D3A] bg-[#101521] hover:bg-[#1C2433] hover:text-white text-[#F5F7FA] gap-2 rounded-xl"
-                )}
-              >
-                <span>Run Free Scan</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
-              <p className="text-[11px] text-center text-[#9AA4B2] mt-2.5">
-                No credit card required
-              </p>
-            </div>
+        <div className="mt-16 grid gap-4 md:grid-cols-2">
+          {/* Free */}
+          <div className="landing-reveal flex flex-col rounded-xl bg-bg-surface p-8 md:p-10">
+            <h3 className="text-3xl font-semibold text-text-primary">Free</h3>
+            <p className="mt-6 flex items-baseline gap-2">
+              <span className="text-6xl font-semibold tracking-[-0.03em] text-text-primary tabular-nums">$0</span>
+              <span className="text-base text-text-secondary">no card needed</span>
+            </p>
+            <p className="mt-2 text-base text-text-secondary">See where you stand today.</p>
+            <ul className="mt-8 flex-1 space-y-3">
+              {FREE_FEATURES.map((feat) => (
+                <li key={feat} className="flex items-start gap-3 text-base text-text-primary/90">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-accent-success" />
+                  {feat}
+                </li>
+              ))}
+            </ul>
+            <a
+              href="#hero-scan"
+              onClick={() => handleCtaClick("free_tier")}
+              className={cn(
+                "mt-10 inline-flex h-12 items-center justify-center gap-2 rounded-md bg-bg-elevated px-6 text-base font-medium text-text-primary",
+                "transition-colors hover:bg-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              )}
+            >
+              Run my free scan
+              <ArrowRight className="h-4 w-4" />
+            </a>
           </div>
 
-          {/* PRO PLAN CARD (Highlighted) */}
-          <div className="rounded-2xl border-2 border-[#5B8CFF] bg-gradient-to-b from-[#141A26] to-[#101521] p-6 sm:p-8 space-y-6 flex flex-col justify-between shadow-2xl relative">
-            <div className="absolute -top-3 right-6">
-              <Badge className="bg-[#5B8CFF] text-white border-0 font-semibold text-xs px-3 py-1 shadow-md">
-                <Sparkles className="h-3 w-3 mr-1" />
-                All 6 AI Providers
-              </Badge>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-xl font-bold text-[#F5F7FA]">AnswerOS Pro</h3>
-                <p className="text-xs text-[#9AA4B2] mt-0.5">Complete AI search monitoring &amp; tracking</p>
-              </div>
-
-              <div className="flex items-baseline gap-1 pt-2">
-                <span className="text-4xl font-extrabold text-[#F5F7FA]">Pro Subscription</span>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[#252D3A]">
-                {PRO_FEATURES.map((feat, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#F5F7FA]">
-                    <Check className="h-4 w-4 text-[#5B8CFF] shrink-0 mt-0.5" />
-                    <span className={idx === 1 ? "font-semibold text-white" : ""}>{feat}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-6">
-              <Link
-                href="/sign-up"
-                onClick={() => handleCtaClick("pro_plan")}
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "w-full h-11 text-sm font-semibold bg-primary hover:bg-primary/90 text-white gap-2 rounded-xl shadow-lg shadow-[#5B8CFF]/25"
-                )}
-              >
-                <span>Get Started with Pro</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <p className="text-[11px] text-center text-[#9AA4B2] mt-2.5">
-                Full 6-provider visibility · Cancel anytime
-              </p>
-            </div>
+          {/* Pro */}
+          <div className="landing-reveal flex flex-col rounded-xl bg-bg-elevated p-8 md:p-10">
+            <h3 className="text-3xl font-semibold text-text-primary">Pro</h3>
+            <p className="mt-6 flex min-h-[3.75rem] flex-col justify-end">
+              <span className="text-3xl font-semibold tracking-[-0.02em] text-text-primary">Monthly plan</span>
+              <span className="text-base text-text-secondary">Price shown at checkout</span>
+            </p>
+            <p className="mt-2 text-base text-text-secondary">All six AI providers, tracked over time.</p>
+            <ul className="mt-8 flex-1 space-y-3">
+              {PRO_FEATURES.map((feat) => (
+                <li key={feat} className="flex items-start gap-3 text-base text-text-primary">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                  {feat}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/sign-up"
+              onClick={() => handleCtaClick("pro_plan")}
+              className={cn(
+                "mt-10 inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 text-base font-semibold text-bg-base",
+                "transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              )}
+            >
+              Start free, upgrade anytime
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </div>

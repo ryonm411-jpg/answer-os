@@ -118,16 +118,23 @@ export async function createCompany(
   userId: string,
   domain: string,
   industry?: string,
-  productDescription?: string
+  productDescription?: string,
+  extras?: {
+    /** Brand name confirmed during onboarding; defaults to the domain. */
+    name?: string | null;
+    competitors?: { name: string; domain: string; isAutoDiscovered: boolean }[];
+  }
 ) {
   const normalized = normalizeDomain(domain);
+  const competitors = extras?.competitors ?? [];
   return prisma.company.create({
     data: {
       userId,
-      name: normalized,
+      name: extras?.name?.trim() || normalized,
       domain: normalized,
       industry: industry ?? null,
       productDescription: productDescription ? productDescription.trim() : null,
+      ...(competitors.length > 0 && { competitors: { create: competitors } }),
     },
   });
 }

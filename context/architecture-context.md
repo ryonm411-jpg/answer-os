@@ -33,6 +33,7 @@
 - `lib/jobs/` — Trigger.dev job definitions (scan execution, weekly report generation)
 - `lib/scoring/` — Visibility score calculation algorithm and weight constants
 - `lib/prompts/` — Curated prompt library and AI-driven prompt suggestion generator
+- `lib/onboarding/` — Homepage metadata fetch (SSRF-guarded) and AI business-profile inference for onboarding
 - `prisma/` — Schema and migrations (client generated to `generated/prisma`)
 
 ## Storage Model
@@ -50,10 +51,11 @@
 
 ## Invariants
 
-1. Route handlers and server components do not run long-lived work — all AI scanning is delegated to Trigger.dev background jobs
+1. Route handlers and server components do not run long-lived work — all AI scanning is delegated to Trigger.dev background jobs. Exceptions: single, time-capped AI calls for interactive setup (`/api/prompts/generate`, `/api/onboarding/analyze`, 20 s timeout)
 2. AI provider calls always go through the abstraction layer (`lib/providers/`) — no direct API calls from route handlers or components
 3. Scan results are always cached in Redis before being persisted to PostgreSQL — cache-first read path
 4. The visibility score is always computed server-side — never calculated or exposed as client-side logic
 5. Stripe webhooks are the sole authority for subscription status — the database row is updated only by the webhook handler
 6. Domain validation is enforced at the API boundary before any scan is queued
 7. Each scan is idempotent — re-running a scan overwrites previous results for the same company+prompt+provider combination
+8. Server-side fetches of user-supplied hosts go through `lib/onboarding/fetch-homepage.ts`: public DNS only (private/loopback/link-local refused), every redirect re-validated, ports 80/443 only, 5 s timeout, 512 KB cap

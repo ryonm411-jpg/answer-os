@@ -1,4 +1,7 @@
+import * as Sentry from "@sentry/nextjs";
 import posthog from "posthog-js";
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
 
 const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
@@ -9,9 +12,8 @@ if (!projectToken || !host) {
       ? "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN"
       : "NEXT_PUBLIC_POSTHOG_HOST";
 
-    throw new Error(
-      `${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
-    );
+    // Warn rather than throw so the app runs locally without analytics keys.
+    console.warn(`[posthog] ${missingVariable} is not set; analytics events will not be captured.`);
   }
 } else {
   posthog.init(projectToken, {

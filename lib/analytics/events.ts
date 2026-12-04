@@ -22,6 +22,9 @@ export const EVENTS = {
   PROMPT_UPDATED: "prompt_updated",
   PROMPT_ARCHIVED: "prompt_archived",
 
+  // Recommendations
+  RECOMMENDATION_TOGGLED: "recommendation_toggled",
+
   // Billing
   CHECKOUT_INITIATED: "checkout_initiated",
   SUBSCRIPTION_ACTIVATED: "subscription_activated",
